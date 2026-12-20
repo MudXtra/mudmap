@@ -125,8 +125,10 @@ downloadable skills), `docs/` (this README's images, [DEPLOY.md](docs/DEPLOY.md)
 
 ## Quick start (no secrets, about 10 minutes)
 
-You need Linux or macOS, git, Python 3, and the **.NET SDK 10.0.116** (any 10.0.1xx works for a local build; the
-image build is pinned to exactly the version in `deploy/build-toolchain.txt`). For map data you also need
+You need Linux, git, Python 3, and the **.NET SDK 10.0.116**, the version in `deploy/build-toolchain.txt`. A local
+build rewrites the two apps' `packages.lock.json` (it picks an older WebAssembly pack than the image build's locked
+restore expects). Undo that with `git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json`
+and never commit it. For map data you also need
 [graphify](https://pypi.org/project/graphifyy/) (`uv tool install graphifyy==0.9.124`). No GitHub token is needed:
 without one, the map shows code but no live pull requests.
 
@@ -307,8 +309,8 @@ child on loopback inside the same container.
 ## Tests
 
 ```bash
-dotnet test MudMaps.slnx -c Release          # MudMaps.Shared.Tests and MudMaps.Server.Tests
-tools/test.sh                                # every Python suite (tables, build entry, refresh script)
+dotnet test MudMaps.slnx -c Release --filter "Category!=InternalRepos"   # both .NET test projects, no clones needed
+MUDMAPS_REPOS_ROOT=<frozen root> tools/test.sh                         # everything: all .NET tests and every Python suite
 ```
 
 The tests in `Category=InternalRepos` read real clones of the mapped repositories: set `MUDMAPS_REPOS_ROOT` to a root

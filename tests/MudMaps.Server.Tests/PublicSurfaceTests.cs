@@ -497,7 +497,7 @@ public class SkillsServingTests
 
     /// <summary>
     /// Every path the index serves when skills are on: the index, and per listed release its versioned zip, and for the
-    /// latest of a name its latest.zip, SKILL.md and each reference (codebringer cross-review of 801dc4b, finding 2). Read
+    /// latest of a name its latest.zip, SKILL.md and each reference (cross-review of 801dc4b, finding 2). Read
     /// from published.json, so a switch-off or bad-package test checks the versions actually listed, not a retired one.
     /// </summary>
     internal static IEnumerable<string> ServedPaths()
@@ -518,7 +518,7 @@ public class SkillsServingTests
     [Fact]
     public async Task Every_listed_path_answers_200_and_the_retired_versions_answer_404()
     {
-        // codebringer cross-review of 801dc4b, finding 5: with skills on, the paths ServedPaths lists answer 200 (so the
+        // cross-review of 801dc4b, finding 5: with skills on, the paths ServedPaths lists answer 200 (so the
         // switch-off and bad-package tests above check live paths), each served reference is the bytes its record names,
         // and the two 1.0.0 zips, no longer listed, answer 404.
         await using var app = new SurfaceApp(research: false);

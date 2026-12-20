@@ -68,7 +68,7 @@ public sealed class PartialReuseTests
         Assert.Empty(third.Failures);
     }
 
-    // codebringer review of 31f120f, finding 1: the dependency key names the table found, not the commit the pin asked for.
+    // review of 31f120f, finding 1: the dependency key names the table found, not the commit the pin asked for.
     private const string DepA = "5555555555555555555555555555555555555555";
     private const string DepB = "6666666666666666666666666666666666666666";
     private const string UseRelease = "8888888888888888888888888888888888888888";
@@ -113,7 +113,7 @@ public sealed class PartialReuseTests
         Assert.True(second.State == TableState.Ready, $"{second.State}: {string.Join("; ", second.Problems)}");
     }
 
-    // codebringer review of 6a3c4f9: a Partial table an older v2 generator wrote has a key with no completeness part. If its
+    // review of 6a3c4f9: a Partial table an older v2 generator wrote has a key with no completeness part. If its
     // pin has recovered by the first corrected run, the corrected key equals that legacy key, and the stale Partial was kept.
     [Fact]
     public async Task A_legacy_keyed_partial_table_is_built_again_when_its_pin_has_recovered_by_the_first_corrected_run()

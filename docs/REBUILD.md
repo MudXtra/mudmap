@@ -51,12 +51,14 @@ export PATH=/usr/lib/dotnet:$PATH          # the dotnet-root in deploy/build-too
 dotnet --version                           # 10.0.116
 dotnet build MudMaps.slnx -c Release
 dotnet test MudMaps.slnx -c Release --no-build --filter "Category!=InternalRepos"
-tools/test.sh
+tools/frozen-repos/build-frozen-root.sh /mnt/mudmaps/frozen-repos     # once; the clones the full suite compares with
+MUDMAPS_REPOS_ROOT=/mnt/mudmaps/frozen-repos tools/test.sh
+git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json
 ```
 
 Expect `0 Error(s)` from the build, two `Passed!` lines (`MudMaps.Shared.Tests`, `MudMaps.Server.Tests`) with
-`Failed: 0`, and every Python suite in `tools/test.sh` ending in `OK` (some tests skip on a host without the reference
-layout; that is expected).
+`Failed: 0`, and `test.sh: exit 0` (some Python tests skip on a host without the reference layout; that is expected).
+The last line undoes the lock-file rewrite a local build makes; the image build needs the committed lock files.
 
 ### 3. Clone and map the repositories
 

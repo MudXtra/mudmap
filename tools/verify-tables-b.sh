@@ -173,7 +173,7 @@ evidence() {
   echo "== every ownerRule call site"
   grep -rn "ownerRule:" src/ --include='*.cs'
   echo "== real is-enabled reads (r3.6 J1; reads only)"
-  systemctl --user is-enabled atlasvault-routes-sweep.service; echo "exit $?"
+  systemctl --user is-enabled mudmaps-tablegen.timer; echo "exit $?"
   systemctl --user is-enabled nonexist-xyz.timer; echo "exit $?"
   echo "== no mm-q6-* or mm-t* unit is left"
   local left; left=$(systemctl --user list-units --all --plain --no-legend --no-pager 'mm-q6-*' 'mm-t*')

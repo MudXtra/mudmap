@@ -129,7 +129,7 @@ public sealed class HostileSourceTests
         Assert.True(sw.ElapsedMilliseconds < 2000, $"{sw.ElapsedMilliseconds} ms for {text.Length} chars");
     }
 
-    // security review R2-1 (forge:02387): generic type arguments nested 70,000 deep overflowed Roslyn's parser and ended the
+    // security review R2-1: generic type arguments nested 70,000 deep overflowed Roslyn's parser and ended the
     // process at 7d7e682, because the guard counted only ( [ {. On that revision these cases end the test host.
     public static TheoryData<int> GenericDepths() => new() { 70_000, 100_000, DeepestGenericUnderTheCap() };
 

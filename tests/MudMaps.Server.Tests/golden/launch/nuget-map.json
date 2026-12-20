@@ -1,5 +1,5 @@
 {
- "_note": "Frozen NuGet map for tests, made by make-nuget-map.py from api.nuget.org answers captured 2026-11-29 with no token: per package, the stable versions of its newest two majors, the registration's listed flag and the nuspec repository commit. githubTagCommit/sameAsTag compare it with the frozen GitHub release map of merrick:02360 where that map has the tag (sentinel:02407 section 3, recommended).",
+ "_note": "Frozen NuGet map for tests, made by make-nuget-map.py from api.nuget.org answers captured 2026-11-29 with no token: per package, the stable versions of its newest two majors, the registration's listed flag and the nuspec repository commit. githubTagCommit/sameAsTag compare it with the frozen GitHub release map where that map has the tag.",
  "packages": {
   "MudBlazor": {
    "repository": "MudBlazor/MudBlazor",
