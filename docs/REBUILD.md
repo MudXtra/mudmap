@@ -38,8 +38,8 @@ Install that exact SDK at `/usr/lib/dotnet`:
 
 ```bash
 curl -fLO https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.116/dotnet-sdk-10.0.116-linux-x64.tar.gz
-sha512sum dotnet-sdk-10.0.116-linux-x64.tar.gz   # compare with the sha512 on the .NET 10.0 release page for SDK 10.0.116
-sudo mkdir -p /usr/lib/dotnet && sudo tar -xzf dotnet-sdk-10.0.116-linux-x64.tar.gz -C /usr/lib/dotnet
+echo "<the sha512 from the .NET 10.0 release page for SDK 10.0.116>  dotnet-sdk-10.0.116-linux-x64.tar.gz" \
+  | sha512sum -c - && sudo mkdir -p /usr/lib/dotnet && sudo tar -xzf dotnet-sdk-10.0.116-linux-x64.tar.gz -C /usr/lib/dotnet
 /usr/lib/dotnet/dotnet --version                  # 10.0.116
 ```
 
@@ -68,12 +68,15 @@ to 6 as that account.
 git clone https://github.com/MudXtra/mudmap.git /mnt/mudmaps/repos/mud-maps
 cd /mnt/mudmaps/repos/mud-maps
 C=$(git rev-parse HEAD)                                     # the full 40-character commit you deploy
-python3 -I tools/tablegen/table_version.py check; echo "exit $?"
-python3 -I tools/tablegen/table_version.py print
-git worktree add --detach /mnt/mudmaps/worktrees/mud-maps "$C"   # the reviewed checkout Q6 reads (step 6)
+if python3 -I tools/tablegen/table_version.py check; then
+  python3 -I tools/tablegen/table_version.py print
+  git worktree add --detach /mnt/mudmaps/worktrees/mud-maps "$C"   # the reviewed checkout Q6 reads (step 6)
+else
+  echo "pin check failed: no worktree was made"
+fi
 ```
 
-Expect `exit 0` and `1/v3`. `1/v3` is the table identity the server will look for (`<table root>/t1-v3`). `$C` is
+Expect `1/v3` and a new worktree. If the pin check fails, stop: read its message and do not go on to step 2. `1/v3` is the table identity the server will look for (`<table root>/t1-v3`). `$C` is
 "the commit" everywhere below; `<commit12>` is its first 12 characters (`${C:0:12}`).
 
 ### 2. Build and test
@@ -133,6 +136,11 @@ files in them. It finds `graphify` on `PATH` (`uv tool install` puts it in `~/.l
 
 ```bash
 python3 tools/refresh_repos.py --root /mnt/mudmaps/InternalRepos --dry-run    # what it will do
+```
+
+Read what it will do. Only if that is what you expect (and it exited 0), run it for real:
+
+```bash
 python3 tools/refresh_repos.py --root /mnt/mudmaps/InternalRepos
 ```
 
@@ -201,6 +209,7 @@ compared byte for byte with the reference host's installed v3 unit (only comment
 
 **Who runs what.** 6a: an operator account with sudo (or root). Steps 1 to 5 and 6b to 6e: `mudmaps`.
 Steps 7 to 9: an operator account in the `docker` group that can also use sudo (or root), never `mudmaps`.
+Membership in the `docker` group is equivalent to root on that host, so add only accounts you would trust with root.
 
 **Variables for 6b to 6e.** Shell variables do not survive a new shell (`sudo -iu mudmaps` starts one). Paste this
 into every new `mudmaps` shell before any block of 6b to 6e:
@@ -367,7 +376,8 @@ deploy record: later checks compare against that record, not against files that 
 
 On another production host: copy over the artefact folder and, from `$M`, `deploy/compose.yaml` and
 `deploy/preflight-tables.sh` (steps 8 and 9 need nothing else from the repository). Put the two files in a folder
-there (keep `preflight-tables.sh` executable) and set `M` so that `$M/deploy/compose.yaml` and `$M/deploy/preflight-tables.sh` name them. Then follow
+there (keep `preflight-tables.sh` executable) and let no one but the operator write to them: the folder owned by the
+operator and not group- or world-writable, `compose.yaml` mode 0644, `preflight-tables.sh` mode 0755. Set `M` so that `$M/deploy/compose.yaml` and `$M/deploy/preflight-tables.sh` name them. Then follow
 [DEPLOY.md](DEPLOY.md), "Swap", step 1 (`sha256sum -c SHA256SUMS`, `zstd -d`, `docker load -i`, compare the ID with
 your record).
 
@@ -419,13 +429,16 @@ the service with your paths and no error.
 
 ```bash
 A=<artifacts>/<commit12>-g0.9.108
-"$M/deploy/preflight-tables.sh" --image "$(cat "$A/IMAGE_ID")" --recorded-id "$A/IMAGE_ID" --tables <MUDMAPS_TABLES_DIR>
-echo "exit $?"
-docker compose -p mudmaps --env-file "$S/.env" -f "$S/compose.yaml" up -d
+if "$M/deploy/preflight-tables.sh" --image "$(cat "$A/IMAGE_ID")" --recorded-id "$A/IMAGE_ID" --tables <MUDMAPS_TABLES_DIR>; then
+  docker compose -p mudmaps --env-file "$S/.env" -f "$S/compose.yaml" up -d
+else
+  echo "preflight failed: the stack was NOT started"
+fi
 ```
 
-Expect a line `preflight-tables: <image> reads 1/v3 as 1654:1654 from <root> ...` and `exit 0`, then a running
-container `mudmaps`. `--recorded-id` should name a copy of `IMAGE_ID` from your deploy record when you have one.
+Expect a line `preflight-tables: <image> reads 1/v3 as 1654:1654 from <root> ...`, then `preflight-tables: pass ...`,
+then a running container `mudmaps`. If preflight fails, Compose is not run: stop, read the `preflight-tables:` line
+it printed, fix that, and do not start the container by hand. `--recorded-id` should name a copy of `IMAGE_ID` from your deploy record when you have one.
 
 ### 10. The front door
 
