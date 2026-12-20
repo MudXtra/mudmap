@@ -318,7 +318,11 @@ The tests in `Category=InternalRepos` read real clones of the mapped repositorie
 once with the commands in [docs/REBUILD.md](docs/REBUILD.md), step 2 (a full-content fetch of each pin in
 `tools/frozen-repos/pins.txt`, then `tools/frozen-repos/build-frozen-root.sh`), or leave them out with
 `--filter "Category!=InternalRepos"`. Tests in `Category=Network` fetch public packages. Some Python tests of the
-nightly unit run only on a host laid out like the reference layout (`/mnt/mudmaps/...`) and skip elsewhere. Run the
+nightly unit run only on a host laid out like the reference layout (`/mnt/mudmaps/...`) and skip elsewhere. Three
+tests in `tools/tablegen/test_units.py` (`OptionBUnitTests`: the two `..._beb655a_s_...` tests and
+`test_the_only_new_non_test_files_under_tablegen`) compare with the internal commit `beb655a`, which is not in this
+repository's published history: they skip when that commit is not in your clone, and fail instead under
+`MUDMAPS_REQUIRE_SANDBOX=1`. Run the
 tests with a plain absolute `HOME` (no `..`, link or world-writable folder on its path): the table code refuses other
 paths by design.
 

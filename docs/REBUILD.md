@@ -60,6 +60,10 @@ Protocol: the endpoint AI agents call) has no sign-in.
 
 ### 1. Get the repository and check its pin
 
+Do [step 6a](#6-first-install-of-the-table-root-and-the-nightly-tables) first: it is the only part that needs root,
+and it creates the account and the `/mnt/mudmaps` folders the steps below write to. Then run this step and steps 2
+to 6 as that account.
+
 ```bash
 git clone https://github.com/MudXtra/mudmap.git /mnt/mudmaps/repos/mud-maps
 cd /mnt/mudmaps/repos/mud-maps
@@ -92,7 +96,8 @@ python3 -I tools/frozen-repos/test_build_frozen_root.py
 ```
 
 Expect `0 Error(s)` from the build, two `Passed!` lines (`MudMaps.Shared.Tests`, `MudMaps.Server.Tests`) with
-`Failed: 0`, and `OK` from each Python suite (some tests skip on a host without the reference layout).
+`Failed: 0`, and `OK` from each Python suite (some tests skip on a host without the reference layout, and three skip
+without the internal commit `beb655a`; see the README, "Tests").
 
 The full suite also needs the frozen clone root: the 13 repositories of `tools/frozen-repos/pins.txt`, each checked
 out at its pinned commit. Fetch the full content of each pin into a disposable source folder, then build the root
@@ -207,8 +212,8 @@ getfacl -p /mnt/mudmaps /mnt/mudmaps/state /mnt/mudmaps/tools   # only user::, g
 Record the rest of the account evidence that checklist section C step 2 lists (`nsswitch.conf` and the userdb
 folders); the generator refuses a folder whose account sources it cannot verify.
 
-Do every step from here as `mudmaps` (for example `sudo -iu mudmaps`), and do steps 1 to 5 as `mudmaps` too, so the
-tools folder and the table root are writable by that account alone.
+Do every other step as `mudmaps` (for example `sudo -iu mudmaps`), steps 1 to 5 included (step 1 sends you here
+first), so the tools folder and the table root are writable by that account alone.
 
 **6b. Table root, folder and lock.**
 
@@ -261,17 +266,44 @@ done
 `<GEN SHA256>` is the `gen.sha256` value you recorded in step 4. Expect a last line that begins `Q6 passed`. Then run
 the end check (section F.6). Anything else: stop, leave the timer off, and read section F.
 
-**6e. First night by hand, then the timer.**
+**6e. First night by hand, then the timer.** Three separate blocks. Paste one, read its output, then go on.
+
+(a) Run the service once by hand and read how it ended. The unit is `Type=oneshot`, so `start` waits for the whole
+run (up to about 20 minutes) and returns non-zero for any exit status other than 0, including 10:
 
 ```bash
-systemctl --user start mudmaps-tablegen.service
-systemctl --user show -p ExecMainStatus mudmaps-tablegen.service
-systemctl --user enable --now mudmaps-tablegen.timer
+systemctl --user start mudmaps-tablegen.service; echo "start exit $?"
+systemctl --user show -p Result -p ExecMainStatus mudmaps-tablegen.service
+journalctl --user -u mudmaps-tablegen.service -n 20 --no-pager
 ```
 
-Expect `ExecMainStatus=0` (or `10`: indexed, a few libraries left for the next night), and
-`/mnt/mudmaps/state/mudmaps-tables/t1-v3/index.json` with `"build": "1/v3"` and one `<owner>.<repo>.api.json` per
-library plus one `@<version>` file per release. If the start fails, leave the timer disabled.
+- `start exit 0`, `ExecMainStatus=0`: settled and indexed. Go to (b).
+- `start exit 1` ("Job ... failed because the control process exited with error code"), `Result=exit-code`,
+  `ExecMainStatus=10`, and the journal ends with an `indexed; ...` line followed by `left for the next night: ...`:
+  the index was written and a few libraries wait for the next night. This is the expected first-night outcome too.
+  Go to (b).
+- Any other `ExecMainStatus` (1 for a fingerprint refusal, 2, 3, 4, 11), or 10 without those two journal lines: a real
+  failure. Stop here, leave the timer off, and read [DEPLOY-CHECKLIST.md section F](../deploy/DEPLOY-CHECKLIST.md).
+
+(b) Check what the run wrote:
+
+```bash
+R=/mnt/mudmaps/state/mudmaps-tables
+grep -o '"build": *"[^"]*"' "$R/t1-v3/index.json"     # "build":"1/v3"
+ls "$R/t1-v3" | grep -v @ | grep -c '\.api\.json$'    # libraries
+ls "$R/t1-v3" | grep -c '@.*\.api\.json$'             # releases
+```
+
+Expect `"build":"1/v3"`, one `<owner>.<repo>.api.json` per library and one `<owner>.<repo>@<version>.api.json` per
+release (with status 10, the ones the journal named are still missing). A missing `index.json` or a different build:
+stop, leave the timer off, read section F.
+
+(c) Only when (a) ended with 0 or the status-10 case above and (b) is good, turn on the timer:
+
+```bash
+systemctl --user enable --now mudmaps-tablegen.timer
+systemctl --user list-timers mudmaps-tablegen.timer --no-pager   # NEXT shows tonight's 03:30
+```
 
 ### 7. Build the image
 
@@ -292,7 +324,8 @@ bind-mounts the token file as it is on the host.
 
 ```bash
 S=/srv/stacks/mudmaps                                   # any folder
-sudo install -d -m 0755 "$S" "$S/secrets"
+sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 "$S"   # owned by you: the lines below need no sudo
+sudo install -d -m 0755 "$S/secrets"                    # root's; only the token goes in, with sudo
 sudo install -d -o 1654 -g 1654 -m 0700 "$S/state"
 cp deploy/compose.yaml "$S/compose.yaml"
 sed -i "s/__TAG__/<commit12>-g0.9.108/" "$S/compose.yaml"
@@ -308,9 +341,10 @@ sudo install -o 1654 -g 1654 -m 0400 /dev/null "$S/secrets/github-token"
 ```
 
 The file must exist (Compose refuses to start without it) and must be readable by uid 1654: an unreadable file stops
-the server at start-up.
+the server at start-up. Only the three `sudo` lines above and these token lines need root; the rest of this step
+runs as the account that owns `$S` (the `docker` commands need an account allowed to use Docker).
 
-Write `$S/.env` (see [DEPLOY.md](DEPLOY.md) for every name):
+Write `$S/.env` as yourself, no sudo (see [DEPLOY.md](DEPLOY.md) for every name):
 
 ```bash
 MUDMAPS_STACK_DIR=/srv/stacks/mudmaps
