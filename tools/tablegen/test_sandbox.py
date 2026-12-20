@@ -822,6 +822,8 @@ class CommandTests(unittest.TestCase):
         window_guard()
         if not have_manager():
             skip_or_fail("no user manager (systemctl --user)")
+        if not os.path.isdir(test_q6.FIXTURE_BASE):
+            skip_or_fail(f"{test_q6.FIXTURE_BASE} is missing (set MUDMAPS_FIXTURE_BASE)")
         self.base = tempfile.mkdtemp(prefix=f"mm-sbx-{os.getpid()}-cmd-", dir=test_q6.FIXTURE_BASE)
         self.addCleanup(shutil.rmtree, self.base, True)
         self.w = os.path.join(self.base, "tablegen")
