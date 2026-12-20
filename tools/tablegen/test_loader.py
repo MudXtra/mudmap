@@ -138,8 +138,9 @@ class LoaderTests(unittest.TestCase):
                 with open(unit, "w", encoding="utf-8") as f:
                     f.write(text)
                 r = subprocess.run([sa, "--user", "verify", "--man=no", unit], capture_output=True, text=True, timeout=60)
-                bad = [l for l in (r.stdout + r.stderr).splitlines()
-                       if "ExecStart" in l or "Failed to parse" in l or "Unknown" in l or "Invalid" in l]
+                # Every line that names this unit file fails the test (a clean copy prints none). Lines about other
+                # units the host's user manager loads (a distro unit with an unknown key, say) are not this test's.
+                bad = [l for l in (r.stdout + r.stderr).splitlines() if os.path.basename(unit) in l]
                 self.assertEqual(bad, [], r.stdout + r.stderr)
 
 

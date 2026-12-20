@@ -126,9 +126,9 @@ downloadable skills), `docs/` (this README's images, [DEPLOY.md](docs/DEPLOY.md)
 ## Quick start (no secrets, about 10 minutes)
 
 You need Linux, git, Python 3, and the **.NET SDK 10.0.116**, the version in `deploy/build-toolchain.txt`. A local
-build rewrites the two apps' `packages.lock.json` (it picks an older WebAssembly pack than the image build's locked
-restore expects). Undo that with `git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json`
-and never commit it. For map data you also need
+build can rewrite the two apps' `packages.lock.json` (it may pick an older WebAssembly pack than the image build's
+locked restore expects). If `git status` shows them modified after a build, undo that with
+`git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json` and never commit it. For map data you also need
 [graphify](https://pypi.org/project/graphifyy/) (`uv tool install graphifyy==0.9.124`). No GitHub token is needed:
 without one, the map shows code but no live pull requests.
 
@@ -317,8 +317,19 @@ MUDMAPS_REPOS_ROOT="$FROZEN" tools/test.sh                              # everyt
 The tests in `Category=InternalRepos` read real clones of the mapped repositories at fixed commits: build that root
 once with the commands in [docs/REBUILD.md](docs/REBUILD.md), step 2 (a full-content fetch of each pin in
 `tools/frozen-repos/pins.txt`, then `tools/frozen-repos/build-frozen-root.sh`), or leave them out with
-`--filter "Category!=InternalRepos"`. Tests in `Category=Network` fetch public packages. Some Python tests of the
-nightly unit run only on a host laid out like the reference layout (`/mnt/mudmaps/...`) and skip elsewhere. Three
+`--filter "Category!=InternalRepos"`. Tests in `Category=Network` fetch public packages.
+
+On a plain clone (with the frozen root, without the reference host's layout), a full `tools/test.sh` run skips 65
+tests. That is expected:
+
+- .NET, 9: the `LaunchCheckTests`, which run only with `MUDMAPS_LAUNCH_CHECK=1`.
+- `tools/tablegen`, 51: 33 need the reference layout's `/mnt/mudmaps/tmp` (5 of them accept another folder in
+  `MUDMAPS_FIXTURE_BASE`), 12 need `MUDMAPS_SANDBOX_GENERATOR` set to a published generator folder, 3 need
+  `MM_A2_DOTNET=1`, and 3 need the internal commit `beb655a` (below).
+- `tools/build`, 5: 3 need `MM_A2_DOTNET=1`, 1 needs `MM_A34_DOCKER=1` with `MM_A34_IMAGE` and `MM_A34_TABLES`, and 1
+  needs the reference host's checkout at `/mnt/mudmaps/repos/mud-maps` (or `MUDMAPS_REAL_REPO`).
+
+Three
 tests in `tools/tablegen/test_units.py` (`OptionBUnitTests`: the two `..._beb655a_s_...` tests and
 `test_the_only_new_non_test_files_under_tablegen`) compare with the internal commit `beb655a`, which is not in this
 repository's published history: they skip when that commit is not in your clone, and fail instead under

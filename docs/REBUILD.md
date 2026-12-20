@@ -117,13 +117,14 @@ while read -r repo commit branch; do
 done < tools/frozen-repos/pins.txt
 tools/frozen-repos/build-frozen-root.sh "$FROZEN" "$SOURCE"; echo "exit $?"
 MUDMAPS_REPOS_ROOT="$FROZEN" tools/test.sh
-git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json
+git status --short src/MudMaps.City src/MudMaps.Stars
 ```
 
 Expect 13 `fetched` lines (about a minute), then 13 `owner/repo commit branch` lines and `exit 0` from the builder
 (Git warns `source repository is shallow, ignoring --local`; that is expected), then `test.sh: exit 0`. The last line
-undoes the lock-file rewrite a local build makes; the image build needs the committed lock files. `$SOURCE` can be
-deleted once the root is built.
+usually prints nothing. A local build can rewrite the two apps' `packages.lock.json`; if it lists them, undo that with
+`git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json` (the image build needs the
+committed lock files). `$SOURCE` can be deleted once the root is built.
 
 ### 3. Clone and map the repositories
 
@@ -188,7 +189,8 @@ WantedBy=timers.target
 ```
 
 `<G>` is the full path from the first line of this step. Then `systemctl --user daemon-reload` and
-`systemctl --user enable --now mudmaps-refresh.timer`.
+`systemctl --user enable --now mudmaps-refresh.timer`, in a shell set up as the start of step 6c says (without it,
+`systemctl --user` cannot reach the user manager).
 
 ### 6. First install of the table root and the nightly tables
 
@@ -197,8 +199,33 @@ what to run; [deploy/DEPLOY-CHECKLIST.md](../deploy/DEPLOY-CHECKLIST.md) section
 here end to end on a fresh host: the commands are the ones the reference host runs, and the unit render below was
 compared byte for byte with the reference host's installed v3 unit (only comments and one host-only path differ).
 
-**6a. Account and folders (root).** `/mnt/mudmaps` must be a mount point (the units check it). The account's group
-must be private: no members and no one else's primary group.
+**Who runs what.** 6a: an operator account with sudo (or root). Steps 1 to 5 and 6b to 6e: `mudmaps`.
+Steps 7 to 9: an operator account in the `docker` group that can also use sudo (or root), never `mudmaps`.
+
+**Variables for 6b to 6e.** Shell variables do not survive a new shell (`sudo -iu mudmaps` starts one). Paste this
+into every new `mudmaps` shell before any block of 6b to 6e:
+
+```bash
+C=$(git -C /mnt/mudmaps/worktrees/mud-maps rev-parse HEAD)   # the commit from step 1; compare it with your deploy record
+T=/mnt/mudmaps/tools/mudmaps-tablegen
+R=/mnt/mudmaps/state/mudmaps-tables
+GS=$(cat "$T/generator-$C.d/gen.sha256")                     # must equal the gen.sha256 in your deploy record (step 4)
+echo "$C $GS"
+```
+
+**6a. Account and folders (root).** The units start only when `/mnt/mudmaps` is a mount point
+(`ConditionPathIsMountPoint=/mnt/mudmaps`; when the condition fails, systemd skips the run instead of failing it). A
+plain folder does not count. Either mount a separate disk or partition there, or bind-mount a folder onto it. A bind
+mount does count. For example, with `/srv/mudmaps-data` as the real folder:
+
+```bash
+sudo install -d -m 0755 /srv/mudmaps-data /mnt/mudmaps
+echo '/srv/mudmaps-data  /mnt/mudmaps  none  bind  0  0' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount /mnt/mudmaps
+mountpoint /mnt/mudmaps                                # /mnt/mudmaps is a mountpoint
+```
+
+The account's group must be private: no members and no one else's primary group.
 
 ```bash
 sudo useradd --create-home --user-group --shell /bin/bash mudmaps
@@ -212,26 +239,38 @@ getfacl -p /mnt/mudmaps /mnt/mudmaps/state /mnt/mudmaps/tools   # only user::, g
 Record the rest of the account evidence that checklist section C step 2 lists (`nsswitch.conf` and the userdb
 folders); the generator refuses a folder whose account sources it cannot verify.
 
-Do every other step as `mudmaps` (for example `sudo -iu mudmaps`), steps 1 to 5 included (step 1 sends you here
-first), so the tools folder and the table root are writable by that account alone.
+Do steps 1 to 5 and 6b to 6e as `mudmaps` (for example `sudo -iu mudmaps`; step 1 sends you here first), so the
+tools folder and the table root are writable by that account alone. Steps 7 to 9 are not for this
+account (see "Who runs what" above).
 
 **6b. Table root, folder and lock.**
 
 ```bash
-R=/mnt/mudmaps/state/mudmaps-tables
 install -d -m 0755 "$R" "$R/t1-v3"
 install -m 0600 /dev/null "$R/.tablegen-driver.lock"     # never delete or replace it later
 ```
 
-**6c. The driver and the live unit.** The driver is installed under its commit's name, read-only. The unit is the
-reviewed template rendered by the same function Q6 checks against:
+**6c. The driver and the live unit.** First, the user manager. `systemctl --user` and the Q6 command reach
+`mudmaps`'s user manager through its runtime folder. A shell from `sudo -iu mudmaps` does not set that folder, so
+`systemctl --user` stops with "Failed to connect to user scope bus". With linger on (6a), the folder exists. In every
+`mudmaps` shell that runs `systemctl --user`, here, in 6d and 6e, and in step 5, run this first:
+
+```bash
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+systemctl --user show -P Version                         # a version number, not "Failed to connect"
+```
+
+(A login through `sudo machinectl shell mudmaps@` sets it by itself.) Not run as `mudmaps` when this guide was
+written; the test host has no such account. The same two lines were checked on another lingering account: without
+`XDG_RUNTIME_DIR` the version check fails with that message, and with the export it prints the version.
+
+The driver is installed under its commit's name, read-only. The unit is the reviewed template rendered by the same
+function Q6 checks against:
 
 ```bash
 cd /mnt/mudmaps/worktrees/mud-maps
-T=/mnt/mudmaps/tools/mudmaps-tablegen
 install -m 0444 tools/tablegen/driver.py "$T/driver-$C.py"
 D=$(sha256sum "$T/driver-$C.py" | cut -d' ' -f1)
-GS=$(cat "$T/generator-$C.d/gen.sha256")                 # must equal the value in your deploy record
 mkdir -p ~/.config/systemd/user
 python3 -I -c '
 import sys; sys.path.insert(0, "tools/tablegen"); import driver
@@ -288,7 +327,6 @@ journalctl --user -u mudmaps-tablegen.service -n 20 --no-pager
 (b) Check what the run wrote:
 
 ```bash
-R=/mnt/mudmaps/state/mudmaps-tables
 grep -o '"build": *"[^"]*"' "$R/t1-v3/index.json"     # "build":"1/v3"
 ls "$R/t1-v3" | grep -v @ | grep -c '\.api\.json$'    # libraries
 ls "$R/t1-v3" | grep -c '@.*\.api\.json$'             # releases
@@ -307,15 +345,31 @@ systemctl --user list-timers mudmaps-tablegen.timer --no-pager   # NEXT shows to
 
 ### 7. Build the image
 
-Run the same build entry with `MM_MODE=build-image` and `MM_OUT=<an existing artifacts folder>`.
+Steps 7 to 9 run as an operator account in the `docker` group that can use sudo (or as root), not as `mudmaps`. The
+build entry reads `MM_REPO` with git under no global or system configuration, so git's ownership check applies and no
+`safe.directory` setting can lift it. Give the operator its own clone of the same commit, and use it as `MM_REPO` and
+as `M` in steps 8 and 9:
+
+```bash
+M=/home/<operator>/mud-maps                                       # any folder of the operator's own; no link on its path
+git clone https://github.com/MudXtra/mudmap.git "$M" && git -C "$M" checkout --detach <the full 40-character commit>
+```
+
+(The ownership rule is git's documented behaviour; it was not reproduced with a second account here.)
+
+Run the same build entry with `MM_REPO=$M` written out as a full path, `MM_MODE=build-image` and
+`MM_OUT=<an existing artifacts folder>`.
 
 Expect exit 0 and `<artifacts>/<commit12>-g0.9.108/` holding `IMAGE_ID`, `COMMIT`, `SHA256SUMS`, `TABLES_IDENTITY`
 (`1/v3`), `BUILD_ENV`, `FILES.sha256`, the logs and `mudmaps-<commit12>-g0.9.108.tar.zst`. `docker image ls mudmaps`
 shows `mudmaps:<commit12>-g0.9.108` with the ID in `IMAGE_ID`. Write `IMAGE_ID` and the `.tar.zst` sha256 into your
 deploy record: later checks compare against that record, not against files that sit next to the image.
 
-On another production host: copy the folder over and follow [DEPLOY.md](DEPLOY.md), "Swap", step 1
-(`sha256sum -c SHA256SUMS`, `zstd -d`, `docker load -i`, compare the ID with your record).
+On another production host: copy over the artefact folder and, from `$M`, `deploy/compose.yaml` and
+`deploy/preflight-tables.sh` (steps 8 and 9 need nothing else from the repository). Put the two files in a folder
+there (keep `preflight-tables.sh` executable) and set `M` so that `$M/deploy/compose.yaml` and `$M/deploy/preflight-tables.sh` name them. Then follow
+[DEPLOY.md](DEPLOY.md), "Swap", step 1 (`sha256sum -c SHA256SUMS`, `zstd -d`, `docker load -i`, compare the ID with
+your record).
 
 ### 8. The production host
 
@@ -327,7 +381,7 @@ S=/srv/stacks/mudmaps                                   # any folder
 sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 "$S"   # owned by you: the lines below need no sudo
 sudo install -d -m 0755 "$S/secrets"                    # root's; only the token goes in, with sudo
 sudo install -d -o 1654 -g 1654 -m 0700 "$S/state"
-cp deploy/compose.yaml "$S/compose.yaml"
+cp "$M/deploy/compose.yaml" "$S/compose.yaml"
 sed -i "s/__TAG__/<commit12>-g0.9.108/" "$S/compose.yaml"
 ```
 
@@ -341,8 +395,8 @@ sudo install -o 1654 -g 1654 -m 0400 /dev/null "$S/secrets/github-token"
 ```
 
 The file must exist (Compose refuses to start without it) and must be readable by uid 1654: an unreadable file stops
-the server at start-up. Only the three `sudo` lines above and these token lines need root; the rest of this step
-runs as the account that owns `$S` (the `docker` commands need an account allowed to use Docker).
+the server at start-up. Only the three `sudo` lines above and these token lines need root. The rest of this step
+runs as the operator account that ran the first `sudo install` (it owns `$S`) and is in the `docker` group.
 
 Write `$S/.env` as yourself, no sudo (see [DEPLOY.md](DEPLOY.md) for every name):
 
@@ -365,7 +419,7 @@ the service with your paths and no error.
 
 ```bash
 A=<artifacts>/<commit12>-g0.9.108
-deploy/preflight-tables.sh --image "$(cat "$A/IMAGE_ID")" --recorded-id "$A/IMAGE_ID" --tables <MUDMAPS_TABLES_DIR>
+"$M/deploy/preflight-tables.sh" --image "$(cat "$A/IMAGE_ID")" --recorded-id "$A/IMAGE_ID" --tables <MUDMAPS_TABLES_DIR>
 echo "exit $?"
 docker compose -p mudmaps --env-file "$S/.env" -f "$S/compose.yaml" up -d
 ```
