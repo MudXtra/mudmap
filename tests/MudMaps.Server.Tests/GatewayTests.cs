@@ -106,8 +106,11 @@ public class GatewayTests
         Assert.Equal("{}", ping!["result"]!.ToJsonString());
         var (_, list, _) = await Post(client, "/mcp", """{"jsonrpc":"2.0","id":4,"method":"tools/list"}""");
         var tools = list!["result"]!["tools"]!.AsArray();
-        Assert.Equal(10, tools.Count);
-        Assert.Equal(ResearchHarness.Repos, tools[0]!["inputSchema"]!["properties"]!["project_path"]!["enum"]!.AsArray().Select(e => e!.GetValue<string>()));
+        // The public list: six tools, and the repositories given once in the instructions instead of in every schema.
+        Assert.Equal(ToolCatalog.PublicTools, tools.Select(t => t!["name"]!.GetValue<string>()));
+        Assert.Null(tools[0]!["inputSchema"]!["properties"]!["project_path"]!["enum"]);
+        var instructions = init["result"]!["instructions"]!.GetValue<string>();
+        Assert.All(ResearchHarness.Repos, r => Assert.Contains(r, instructions));
         var (status, _, _) = await Post(client, "/mcp", """{"jsonrpc":"2.0","method":"notifications/initialized"}""");
         Assert.Equal(HttpStatusCode.Accepted, status);
         Assert.Equal(before, NonProbe()); // graphify heard none of it
@@ -149,12 +152,12 @@ public class GatewayTests
     {
         await using var h = new ResearchHarness();
         await h.WaitReadyAsync();
-        var (_, body, _) = await Post(h.Client(), "/mcp", Call("graph_stats", """{"project_path":"MudXtra/MudX"}"""));
+        var (_, body, _) = await Post(h.Client(), "/mcp", Call("get_node", """{"label":"a","project_path":"MudXtra/MudX"}"""));
         Assert.Equal(Path.Combine(h.ReposRoot, "MudXtra/MudX"), h.ToolCalls().Last()["params"]!["arguments"]!["project_path"]!.GetValue<string>());
         Assert.StartsWith("Graph: MudXtra/MudX (5 nodes)", Text(body!));
         Assert.DoesNotContain(h.Dir, body!.ToJsonString());
 
-        var (_, outside, _) = await Post(h.Client(), "/mcp", Call("graph_stats", $$"""{"project_path":"{{h.ReposRoot}}/MudXtra/MudX"}"""));
+        var (_, outside, _) = await Post(h.Client(), "/mcp", Call("get_node", $$"""{"label":"a","project_path":"{{h.ReposRoot}}/MudXtra/MudX"}"""));
         Assert.Equal(-32602, ErrorCode(outside));
     }
 
@@ -176,13 +179,13 @@ public class GatewayTests
         if (which.EndsWith(".json")) File.CreateSymbolicLink(target, source); else Directory.CreateSymbolicLink(target, source);
 
         var before = h.ToolCalls().Count;
-        var (_, body, _) = await Post(h.Client(), "/mcp", Call("graph_stats", """{"project_path":"MudXtra/MudX"}"""));
+        var (_, body, _) = await Post(h.Client(), "/mcp", Call("get_node", """{"label":"a","project_path":"MudXtra/MudX"}"""));
         Assert.Equal(-32602, ErrorCode(body));
         Assert.Equal("repo not available", body!["error"]!["message"]!.GetValue<string>());
         Assert.Equal(before, h.ToolCalls().Count);
         Assert.True(h.Logs.Has(LogLevel.Warning, "Research refuses repository MudXtra/MudX"), h.Logs.All);
         // The other repository is unaffected.
-        var (_, ok, _) = await Post(h.Client(), "/mcp", Call("graph_stats", """{"project_path":"MudBlazor/MudBlazor"}"""));
+        var (_, ok, _) = await Post(h.Client(), "/mcp", Call("get_node", """{"label":"a","project_path":"MudBlazor/MudBlazor"}"""));
         Assert.NotNull(ok!["result"]);
     }
 
@@ -268,10 +271,10 @@ public class GatewayTests
         await h.WaitReadyAsync();
         var slow = Post(h.Client("203.0.113.1"), "/mcp", Call("query_graph", """{"question":"sleep:1.5"}"""));
         await ResearchHarness.WaitUntilAsync(() => h.ToolCalls().Any(c => c.ToJsonString().Contains("sleep:1.5")), 5, "slow call never arrived");
-        var (second, _, response) = await Post(h.Client("203.0.113.1"), "/mcp", Call("graph_stats", "{}"));
+        var (second, _, response) = await Post(h.Client("203.0.113.1"), "/mcp", Call("get_node", """{"label":"a"}"""));
         Assert.Equal(HttpStatusCode.TooManyRequests, second);
         Assert.NotNull(response.Headers.RetryAfter);
-        var other = await Post(h.Client("203.0.113.2"), "/mcp", Call("graph_stats", "{}"));
+        var other = await Post(h.Client("203.0.113.2"), "/mcp", Call("get_node", """{"label":"a"}"""));
         Assert.Equal(HttpStatusCode.OK, other.Status); // queued behind the slow call, then served
         Assert.Equal(HttpStatusCode.OK, (await slow).Status);
     }
@@ -283,9 +286,9 @@ public class GatewayTests
         await h.WaitReadyAsync();
         var first = Post(h.Client("203.0.113.1"), "/mcp", Call("query_graph", """{"question":"sleep:1.5"}"""));
         await ResearchHarness.WaitUntilAsync(() => h.ToolCalls().Any(c => c.ToJsonString().Contains("sleep:1.5")), 5, "slow call never arrived");
-        var queued = Post(h.Client("203.0.113.2"), "/mcp", Call("graph_stats", "{}"));
+        var queued = Post(h.Client("203.0.113.2"), "/mcp", Call("get_node", """{"label":"a"}"""));
         await Task.Delay(200);
-        var (status, body, response) = await Post(h.Client("203.0.113.3"), "/mcp", Call("graph_stats", "{}"));
+        var (status, body, response) = await Post(h.Client("203.0.113.3"), "/mcp", Call("get_node", """{"label":"a"}"""));
         Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
         Assert.Equal(TimeSpan.FromSeconds(5), response.Headers.RetryAfter!.Delta);
         Assert.Equal("research is busy, try again shortly", body!["error"]!["message"]!.GetValue<string>());
@@ -301,12 +304,12 @@ public class GatewayTests
         var (status, _, _) = await Post(h.Client("203.0.113.1"), "/mcp", Call("query_graph", """{"question":"sleep:2.5"}"""));
         Assert.Equal(HttpStatusCode.GatewayTimeout, status);
         Assert.Equal(ResearchState.Starting, h.Host.State);
-        var (closed, _, response) = await Post(h.Client("203.0.113.2"), "/mcp", Call("graph_stats", "{}"));
+        var (closed, _, response) = await Post(h.Client("203.0.113.2"), "/mcp", Call("get_node", """{"label":"a"}"""));
         Assert.Equal(HttpStatusCode.ServiceUnavailable, closed);
         Assert.NotNull(response.Headers.RetryAfter);
         await h.WaitReadyAsync(10); // the fake finishes its sleep, the next probe answers, the gate reopens
         Assert.Single(h.Events("start")); // reopened, not restarted
-        Assert.Equal(HttpStatusCode.OK, (await Post(h.Client("203.0.113.3"), "/mcp", Call("graph_stats", "{}"))).Status);
+        Assert.Equal(HttpStatusCode.OK, (await Post(h.Client("203.0.113.3"), "/mcp", Call("get_node", """{"label":"a"}"""))).Status);
     }
 
     [Fact]
@@ -327,7 +330,7 @@ public class GatewayTests
         await using var h = new ResearchHarness(childArgs: ["--hang-initialize"]);
         _ = h.Host; // starts the app
         await ResearchHarness.WaitUntilAsync(() => h.Events("start").Count == 1, 10, "child never started");
-        var (status, body, response) = await Post(h.Client(), "/mcp", Call("graph_stats", "{}"));
+        var (status, body, response) = await Post(h.Client(), "/mcp", Call("get_node", """{"label":"a"}"""));
         Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
         Assert.NotNull(response.Headers.RetryAfter);
         Assert.Equal("research is starting, try again shortly", body!["error"]!["message"]!.GetValue<string>());

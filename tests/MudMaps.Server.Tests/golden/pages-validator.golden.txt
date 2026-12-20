@@ -1,0 +1,75 @@
+{"tool":"query_graph","arguments":{"question":"x"}}	<valid>
+{"tool":"get_node","arguments":{"label":"a"}}	<valid>
+{"tool":"get_node","arguments":{"node_id":"a"}}	<valid>
+{"tool":"get_neighbors","arguments":{"label":"a"}}	<valid>
+{"tool":"get_neighbors","arguments":{"node_id":"a"}}	<valid>
+{"tool":"get_community","arguments":{"community_id":0}}	<valid>
+{"tool":"god_nodes","arguments":{}}	<valid>
+{"tool":"graph_stats","arguments":{}}	<valid>
+{"tool":"shortest_path","arguments":{"source":"a","target":"b"}}	<valid>
+{"tool":"list_prs","arguments":{}}	<valid>
+{"tool":"get_pr_impact","arguments":{"pr_number":1,"repo":"MudBlazor/MudBlazor"}}	<valid>
+{"tool":"triage_prs","arguments":{}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","demote_docs":false}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","demote_docs":"yes"}}	demote_docs must be a boolean
+{"tool":"query_graph","arguments":{"question":"x","mode":"dfs","depth":4,"token_budget":3000,"context_filter":["call","field"],"demote_docs":false,"project_path":"MudBlazor/MudBlazor"}}	<valid>
+{"tool":"list_prs","arguments":{"base":"dev"}}	<valid>
+{"tool":"triage_prs","arguments":{"base":"dev","repo":"MudBlazor/MudBlazor"}}	<valid>
+{"tool":"list_prs","arguments":{"base":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}	base must be 1-100 characters
+{"tool":"get_neighbors","arguments":{"node_id":"a","relation_filter":"calls","token_budget":500}}	<valid>
+{"tool":"god_nodes","arguments":{"top_n":50,"exclude_hubs_percentile":99.5}}	<valid>
+{"tool":"god_nodes","arguments":{"top_n":51}}	top_n must be between 1 and 50
+{"tool":"god_nodes","arguments":{"exclude_hubs_percentile":100.1}}	exclude_hubs_percentile must be between 0 and 100
+{"tool":"shortest_path","arguments":{"source":"a","target":"b","max_hops":12,"undirected":true}}	<valid>
+{"tool":"shortest_path","arguments":{"source":"a","target":"b","max_hops":13}}	max_hops must be between 1 and 12
+{"tool":"shortest_path","arguments":{"source":"a"}}	target is required
+{"tool":"get_community","arguments":{"community_id":-1}}	community_id must be between 0 and 100000
+{"tool":"get_community","arguments":{"community_id":100001}}	community_id must be between 0 and 100000
+{"tool":"get_community","arguments":{"community_id":5,"token_budget":2000}}	<valid>
+{"tool":"get_community","arguments":{}}	community_id is required
+{"tool":"graph_stats","arguments":{"project_path":"MudBlazor/MudBlazor"}}	<valid>
+{"tool":"graph_stats","arguments":{"bogus":1}}	unknown argument 'bogus' for graph_stats
+{"tool":"query_graph","arguments":{"question":"x","token_budget":99}}	token_budget must be between 100 and 8000
+{"tool":"query_graph","arguments":{"question":"x","token_budget":100}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","token_budget":8000}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","token_budget":8001}}	token_budget must be between 100 and 8000
+{"tool":"query_graph","arguments":{"question":"x","depth":0}}	depth must be between 1 and 6
+{"tool":"query_graph","arguments":{"question":"x","depth":1}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","depth":6}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","depth":7}}	depth must be between 1 and 6
+{"tool":"query_graph","arguments":{"question":"x","depth":2.5}}	depth must be an integer
+{"tool":"query_graph","arguments":{"question":"x","depth":"2"}}	depth must be an integer
+{"tool":"query_graph","arguments":{"question":"x","mode":"astar"}}	mode must be one of: bfs, dfs
+{"tool":"query_graph","arguments":{"question":""}}	question must be 1-300 characters
+{"tool":"query_graph","arguments":{}}	question is required
+{"tool":"query_graph","arguments":{"question":"a\u0007b"}}	question must not contain control characters
+{"tool":"query_graph","arguments":{"question":"qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"}}	<valid>
+{"tool":"query_graph","arguments":{"question":"qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"}}	question must be 1-300 characters
+{"tool":"query_graph","arguments":{"question":"x","context_filter":["call","a","b","c","d","e","f","g"]}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","context_filter":["call","a","b","c","d","e","f","g","h"]}}	context_filter may have at most 8 items
+{"tool":"query_graph","arguments":{"question":"x","context_filter":["Call"]}}	context_filter item must match ^[a-z_]{1,32}$
+{"tool":"get_node","arguments":{}}	label or node_id is required
+{"tool":"get_node","arguments":{"label":"a","path":"/"}}	unknown argument 'path' for get_node
+{"tool":"get_neighbors","arguments":{"node_id":"a","relation_filter":""}}	relation_filter must be 1-64 characters
+{"tool":"get_pr_impact","arguments":{"pr_number":0,"repo":"MudBlazor/MudBlazor"}}	pr_number must be between 1 and 10000000
+{"tool":"get_pr_impact","arguments":{"pr_number":5}}	repo is required
+{"tool":"list_prs","arguments":{"project_path":"MudBlazor/MudBlazor"}}	unknown argument 'project_path' for list_prs
+{"tool":"query_graph","arguments":{"question":"x","project_path":"MudBlazor/MudBlazor"}}	<valid>
+{"tool":"list_prs","arguments":{"repo":"MudBlazor/MudBlazor"}}	<valid>
+{"tool":"query_graph","arguments":{"question":"x","project_path":"mudblazor/mudblazor"}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":"mudblazor/mudblazor"}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"query_graph","arguments":{"question":"x","project_path":"MudBlazor/MudBlazor/"}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":"MudBlazor/MudBlazor/"}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"query_graph","arguments":{"question":"x","project_path":"../MudBlazor/MudBlazor"}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":"../MudBlazor/MudBlazor"}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"query_graph","arguments":{"question":"x","project_path":"/etc"}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":"/etc"}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"query_graph","arguments":{"question":"x","project_path":"someone/else"}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":"someone/else"}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"query_graph","arguments":{"question":"x","project_path":""}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":""}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"query_graph","arguments":{"question":"x","project_path":" MudBlazor/MudBlazor"}}	project_path must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"list_prs","arguments":{"repo":" MudBlazor/MudBlazor"}}	repo must be one of: MudBlazor/MudBlazor, fgilde/MudBlazor.Extensions, CodeBeamOrg/CodeBeam.MudBlazor.Extensions, MudXtra/MudX, MudBlazor/TryMudBlazor, danheron/Heron.MudCalendar, MudBlazor/Templates, 0phois/MudBlazor.StaticInput, MudBlazor/ThemeManager, CodeBeamOrg/UltimateAuth, fgilde/MudExRichTextEditor, MudXtra/MudXThemeCreator, MyNihongo/MudBlazor.Markdown, MudXtra/LottiePlayer, MudBlazor/MudBlazor.Icons
+{"tool":"resources_read","arguments":{}}	unknown tool 'resources_read'
+{"tool":"run_shell","arguments":{}}	unknown tool 'run_shell'
+{"tool":"Query_Graph","arguments":{"question":"x"}}	unknown tool 'Query_Graph'

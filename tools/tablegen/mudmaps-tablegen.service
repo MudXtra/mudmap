@@ -1,0 +1,56 @@
+# The nightly component tables : one driver run builds every library's table from its latest stable
+# NuGet release through the generator's one-shot commands, then the index. A user unit on main, started only by
+# mudmaps-tablegen.timer; never a step of internal-repos-refresh. Conditions: security review U-1 to U-8, A1 to A7.
+#
+# --max-passes 8: a full run from an empty directory settled at pass 6 on 2026-11-29 (about 45 s a pass), so 8 leaves
+# room for one more dependency level; the deadline (20 min) and TimeoutStartSec (25 min) bound the run either way.
+# Settings (change them together, in a drop-in or at the reviewed deploy step):
+#   the table directory    ReadWritePaths= and --tables name the same path (outside /mnt/mudmaps/InternalRepos, U-5)
+#   the generator          BindReadOnlyPaths=, --generator and --generator-sha256 (A1; from tools/tablegen/publish.sh)
+# Off switches (A7): `systemctl --user disable --now mudmaps-tablegen.timer`, or create <table directory>/.tablegen-off.
+# Option B (2026-12-11): ExecStart runs the driver through driver-loader.py, which checks its bytes against DRIVER-SHA256
+# (the sha256 of the installed driver, a setting like the others) and runs exactly those bytes (README, option B).
+[Unit]
+Description=Mud Maps component tables: one build from the latest stable NuGet releases
+ConditionPathIsMountPoint=/mnt/mudmaps
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -c 'import sys;sys.excepthook=lambda t,v,b:print("driver fingerprint check refused:",t.__name__,str(v)+"; nothing started",file=sys.stderr);import os,stat,hashlib,re;p,h=sys.argv[1],sys.argv[2];re.fullmatch("[0-9a-f]{64}",h) or sys.exit("driver fingerprint check refused: the expected sha256 is malformed; nothing started");f=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC);s=os.fstat(f);stat.S_ISREG(s.st_mode) and s.st_nlink==1 or sys.exit("driver fingerprint check refused: not a regular file with one link; nothing started");b=bytearray();any(b.extend(x) or len(b)>1048576 for x in iter(lambda:os.read(f,65536),b""));len(b)<=1048576 or sys.exit("driver fingerprint check refused: larger than 1 MiB; nothing started");hashlib.sha256(b).hexdigest()==h or sys.exit("driver fingerprint check refused: sha256 does not match the unit; nothing started");os.close(f);sys.argv[:]=[p]+sys.argv[3:];c=compile(bytes(b),p,"exec");sys.excepthook=sys.__excepthook__;exec(c,{"__name__":"__main__","__file__":p,"__builtins__":__builtins__})' /mnt/mudmaps/tools/mudmaps-tablegen/driver.py DRIVER-SHA256 --tables /mnt/mudmaps/state/mudmaps-tables --generator /mnt/mudmaps/tools/mudmaps-tablegen/generator-COMMIT --generator-sha256 SHA256-OF-SHA256SUMS --deadline-minutes 20 --child-timeout 300 --max-passes 8 --heap-mb 1024
+
+# U-1: the refresh unit's limits, and its own memory.
+NoNewPrivileges=yes
+MemoryMax=2G
+MemorySwapMax=0
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=25min
+KillMode=control-group
+UMask=0022
+
+# U-3: nothing visible but the driver, the generator and the table directory. PrivateIPC= is left out: this host's user
+# manager cannot set up an IPC namespace (it is an LXC guest), and with it the unit fails at NAMESPACE (exit 226).
+ProtectSystem=strict
+ProtectHome=tmpfs
+TemporaryFileSystem=/mnt:ro
+BindReadOnlyPaths=/mnt/mudmaps/tools/mudmaps-tablegen
+BindPaths=/mnt/mudmaps/state/mudmaps-tables
+ReadWritePaths=/mnt/mudmaps/state/mudmaps-tables
+InaccessiblePaths=-/mnt/mudmaps/InternalRepos
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=

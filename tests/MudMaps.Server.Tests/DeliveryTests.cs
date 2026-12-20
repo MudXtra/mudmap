@@ -20,7 +20,7 @@ public class DeliveryTests(WebApplicationFactory<Program> factory) : IClassFixtu
         var app = factory.WithWebHostBuilder(b =>
         {
             b.UseSetting("Maps:ReposRoot", "/nonexistent");
-            b.UseSetting("Maps:Sites:colony", siteFolder ?? "/nonexistent");
+            b.UseSetting("Maps:Sites:city", siteFolder ?? "/nonexistent");
             b.UseSetting("Usage:StateFile", Path.Combine(Path.GetTempPath(), $"mudmaps-usage-{Guid.NewGuid():N}.json"));
             b.ConfigureServices(s => s.Remove(s.Single(d => d.ImplementationType == typeof(MapRefreshService))));
         });
@@ -106,7 +106,7 @@ public class DeliveryTests(WebApplicationFactory<Program> factory) : IClassFixtu
         File.WriteAllText(Path.Combine(site.FullName, "zoom.js"), "// js");
         var client = NewApp(site.FullName).CreateClient();
         for (var i = 0; i < 200; i++)
-            Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/colony/zoom.js", "203.0.113.7"))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/city/zoom.js", "203.0.113.7"))).StatusCode);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class DeliveryTests(WebApplicationFactory<Program> factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/api/map", "203.0.113.7"))).StatusCode);
         for (var i = 0; i < 40; i++)
         {
-            Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/colony/zoom.js", "203.0.113.7"))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/city/zoom.js", "203.0.113.7"))).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/api/health", "203.0.113.7"))).StatusCode);
         }
         // And the map's own 30 are still all there: 29 more, then 429.
@@ -136,7 +136,7 @@ public class DeliveryTests(WebApplicationFactory<Program> factory) : IClassFixtu
         var site = Directory.CreateTempSubdirectory();
         File.WriteAllText(Path.Combine(site.FullName, "zoom.js"), "// js");
         var client = NewApp(site.FullName).CreateClient();
-        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/colony/zoom.js", "203.0.113.7"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/city/zoom.js", "203.0.113.7"))).StatusCode);
         for (var i = 0; i < 30; i++)
             Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(Get("/api/map", "203.0.113.7"))).StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, (await client.SendAsync(Get("/api/map", "203.0.113.7"))).StatusCode);
@@ -287,16 +287,16 @@ public class DeliveryTests(WebApplicationFactory<Program> factory) : IClassFixtu
     private const string Immutable = "public, max-age=31536000, immutable";
 
     [Theory]
-    [InlineData("/colony/", "no-cache")]
-    [InlineData("/colony/index.html", "no-cache")]
-    [InlineData("/colony/zoom.js", "no-cache")]
-    [InlineData("/colony/css/app.css", "no-cache")]
-    [InlineData("/colony/_content/MudBlazor/MudBlazor.min.css", "no-cache")]
-    [InlineData("/colony/_content/MudMaps.Shared/mudmaps.css", "no-cache")]
-    [InlineData("/colony/city.l5utpqx140.js", Immutable)]
-    [InlineData("/colony/_content/MudMaps.Shared/mudmaps.a1b2c3d4e5.css", Immutable)]
-    [InlineData("/colony/_framework/blazor.webassembly.w3qd1tpl0e.js", Immutable)]
-    [InlineData("/colony/_framework/dotnet.native.wasm", Immutable)]
+    [InlineData("/city/", "no-cache")]
+    [InlineData("/city/index.html", "no-cache")]
+    [InlineData("/city/zoom.js", "no-cache")]
+    [InlineData("/city/css/app.css", "no-cache")]
+    [InlineData("/city/_content/MudBlazor/MudBlazor.min.css", "no-cache")]
+    [InlineData("/city/_content/MudMaps.Shared/mudmaps.css", "no-cache")]
+    [InlineData("/city/city.l5utpqx140.js", Immutable)]
+    [InlineData("/city/_content/MudMaps.Shared/mudmaps.a1b2c3d4e5.css", Immutable)]
+    [InlineData("/city/_framework/blazor.webassembly.w3qd1tpl0e.js", Immutable)]
+    [InlineData("/city/_framework/dotnet.native.wasm", Immutable)]
     public async Task Static_files_get_the_right_cache_control(string url, string expected)
     {
         var site = Directory.CreateTempSubdirectory();
@@ -323,7 +323,7 @@ public class DeliveryTests(WebApplicationFactory<Program> factory) : IClassFixtu
     public async Task Missing_fingerprinted_files_are_not_cached_as_immutable()
     {
         var site = Directory.CreateTempSubdirectory();
-        var response = await NewApp(site.FullName).CreateClient().GetAsync("/colony/_framework/missing.wasm");
+        var response = await NewApp(site.FullName).CreateClient().GetAsync("/city/_framework/missing.wasm");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("no-cache", response.Headers.CacheControl?.ToString());
     }

@@ -1,0 +1,21 @@
+# The nightly start of mudmaps-tablegen-next.service (design r2 §13.3, corrected 2026-12-11): 03:00 America/Chicago,
+# outside the 01:00 to 02:59 DST hours (on the spring-forward day 02:59 is followed by 03:00; on the fall-back day 03:00
+# occurs once), ended by 03:25 by the unit's 25-minute cap, before the live unit's 03:30.
+# internal-repos-refresh runs hourly, on the hour (OnCalendar=hourly, a run of about 1 to 4 minutes), so one of its runs
+# starts at 03:00 with this unit and others at 04:00 and every hour. Time does not separate this unit from the refresh,
+# and the shared lock does not cover the refresh.
+# Persistent=false: a missed 03:00 (reboot, downtime) is not caught up at boot, so this timer adds no boot-time overlap;
+# a missed night only delays the migration by a day. Any start of either table unit is excluded by the shared lock.
+# At install, record `systemctl --user list-timers --all` and `systemctl list-timers --all`. A job other than the hourly
+# refresh that is scheduled between 02:55 and 03:30 needs another free slot, chosen and recorded before this timer is
+# enabled (§13.3, §14.3 should 4).
+[Unit]
+Description=Mud Maps component tables (next format version), nightly
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 America/Chicago
+Persistent=false
+Unit=mudmaps-tablegen-next.service
+
+[Install]
+WantedBy=timers.target

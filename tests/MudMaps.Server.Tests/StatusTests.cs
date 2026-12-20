@@ -36,7 +36,7 @@ public class StatusTests(WebApplicationFactory<Program> factory) : IClassFixture
     private WebApplicationFactory<Program> App(string root) => factory.WithWebHostBuilder(b =>
     {
         b.UseSetting("Maps:ReposRoot", root);
-        b.UseSetting("Maps:Sites:colony", "/nonexistent");
+        b.UseSetting("Maps:Sites:city", "/nonexistent");
         b.ConfigureServices(s => s.Remove(s.Single(d => d.ImplementationType == typeof(MapRefreshService))));
     });
 
@@ -59,7 +59,11 @@ public class StatusTests(WebApplicationFactory<Program> factory) : IClassFixture
         Assert.Contains("no-cache", response.Headers.CacheControl?.ToString());
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var names = json.RootElement.EnumerateObject().Select(p => p.Name).Order().ToArray();
-        Assert.Equal(["checkedAt", "mapGeneratedAt", "prsLive"], names);
+        Assert.Equal(["checkedAt", "lookup", "mapGeneratedAt", "prsLive"], names);
+        // F5: the lookup's reload and integrity counters; mismatches and read errors are separate fields.
+        var lookup = json.RootElement.GetProperty("lookup").EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(["consecutiveFailures", "failedReloads", "indexAbsent", "integrityErrors", "integrityMismatches",
+            "lastIntegrityPassAt", "lastIntegrityPassMs", "nextRetryAt"], lookup);
         Assert.True(json.RootElement.GetProperty("prsLive").GetBoolean());
         Assert.Equal(JsonValueKind.String, json.RootElement.GetProperty("checkedAt").ValueKind);
         Assert.Equal(JsonValueKind.String, json.RootElement.GetProperty("mapGeneratedAt").ValueKind);

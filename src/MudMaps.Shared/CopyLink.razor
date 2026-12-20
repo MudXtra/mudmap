@@ -1,0 +1,98 @@
+@* One absolute link with a button that puts it, and nothing else, on the clipboard (owner decision). The clipboard call
+   is the one ResearchDrawer already makes; no script is added. The result is said in a polite live region: "Copied"
+   when the browser took it, and a visible instruction when it refused. *@
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="mm-copy-link">
+    <code class="mm-copy-url">@Url</code>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" Class="mm-copy-button"
+               StartIcon="@(_state == State.Copied ? Icons.Material.Filled.Check : Icons.Material.Filled.ContentCopy)"
+               aria-label="@AccessibleName" OnClick="CopyAsync">Copy link</MudButton>
+    <span role="status" aria-live="polite" class="@StatusClass">@StatusText</span>
+</div>
+
+@code {
+    /// <summary>The absolute address to copy.</summary>
+    [Parameter, EditorRequired] public string Url { get; set; } = "";
+
+    /// <summary>What the link is to, for the button's accessible name.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    private enum State { Idle, Copied, Refused }
+
+    private State _state;
+    private CancellationTokenSource? _reset;
+    // Each press is numbered; only the latest press may set the status, so two clipboard calls that settle out of
+    // order cannot leave the earlier one's answer showing. Disposal bumps it too, so nothing settles into a dead panel.
+    private int _press;
+    private bool _disposed;
+
+    /// <summary>For tests: whether the "Copied" status is waiting to clear.</summary>
+    internal bool ResetPending => _reset is not null;
+
+    /// <summary>Starts with the visible label so speech input matches it (WCAG 2.5.3).</summary>
+    private string AccessibleName => $"Copy link to {Name}";
+
+    private string StatusText => _state switch
+    {
+        State.Copied => "Copied.",
+        State.Refused => "Your browser did not allow copying. Select the link and copy it.",
+        _ => "",
+    };
+
+    private string StatusClass => _state == State.Refused ? "mm-copy-status mm-copy-refused" : "mm-copy-status";
+
+    private async Task CopyAsync()
+    {
+        if (_disposed) return;
+        var press = ++_press;
+        CancelReset();
+        _state = State.Idle;
+        StateHasChanged();
+        State result;
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Url);
+            result = State.Copied;
+        }
+        catch (JSException)
+        {
+            result = State.Refused;
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
+        if (press != _press) return; // a later press, or disposal, owns the status now
+        _state = result;
+        // "Copied" stays a few seconds; a refusal stays until the next press.
+        if (result != State.Copied) return;
+        var reset = _reset = new CancellationTokenSource();
+        StateHasChanged();
+        try { await Task.Delay(ResetAfter, reset.Token); }
+        catch (OperationCanceledException) { return; }
+        if (press != _press) return;
+        _reset = null;
+        reset.Dispose();
+        _state = State.Idle;
+    }
+
+    /// <summary>How long "Copied" stays.</summary>
+    private static readonly TimeSpan ResetAfter = TimeSpan.FromSeconds(4);
+
+    private void CancelReset()
+    {
+        if (_reset is not { } reset) return;
+        _reset = null;
+        reset.Cancel();
+        reset.Dispose();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _press++;
+        CancelReset();
+    }
+}

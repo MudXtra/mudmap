@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mud PR Review"
+  short_description: "Review a MudBlazor pull request and say whether it can be merged"
+  default_prompt: "Use $mud-pr-review to review this pull request. End with Merge: yes or Merge: no."

@@ -1,0 +1,6 @@
+# The projects each build evaluates: <mode> <top project>: <the top project and its ProjectReference closure>.
+# Committed and reviewed; tools/build/test_imports_check.py walks the csproj ProjectReference items and checks this list.
+publish-generator MudMaps.TableGen: MudMaps.TableGen MudMaps.Tables
+build-image MudMaps.City: MudMaps.City MudMaps.Shared
+build-image MudMaps.Stars: MudMaps.Stars MudMaps.Shared
+build-image MudMaps.Server: MudMaps.Server MudMaps.Tables MudMaps.AgentText MudMaps.Shared

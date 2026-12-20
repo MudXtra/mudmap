@@ -33,7 +33,7 @@ REPOS = [
     ('CodeBeamOrg/UltimateAuth', 'UltimateAuth', 6),
     ('fgilde/MudExRichTextEditor', 'MudEx RichTextEditor', 4),
     ('MudXtra/MudXThemeCreator', 'ThemeCreator', 4),
-    ('MudXtra/MudXtra.CodeAnalysis', 'CodeAnalysis', 3),
+    ('MyNihongo/MudBlazor.Markdown', 'Markdown', 3),
     ('MudXtra/LottiePlayer', 'LottiePlayer', 3),
     ('MudBlazor/MudBlazor.Icons', 'Icons', 2),
 ]

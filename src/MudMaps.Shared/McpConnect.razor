@@ -1,11 +1,28 @@
-@* The "Connect via MCP" page, reachable from Space and City. The limits come
+@* The "Connect via MCP" page, reachable from Space and City. The limits and the tool list come
    from the live service when it answers and from McpFacts when it does not, so the page cannot drift from the build. *@
 @using System.Net.Http.Json
 @inject HttpClient Http
 
+<MudText Typo="Typo.h5" HtmlTag="h2" Class="mm-connect-panel-title mb-4" id="mm-connect-panel-title">MCP</MudText>
 <MudStack Spacing="6" Class="mm-connect">
+    @foreach (var (tab, test) in Wins)
+    {
+        <MudPaper Outlined="true" Class="mm-connect-win">
+            <MudText Typo="Typo.body1">@test.Headline <MudLink Href="@ConnectTabs.Address(tab)" Class="mm-connect-win-link">See the test on the @tab.Label tab</MudLink></MudText>
+        </MudPaper>
+    }
     <div>
-        <MudText Typo="Typo.h5">Endpoint</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="h3">What it does</MudText>
+        <ul class="mm-connect-list" style="margin:0;padding-left:1.25rem">
+            @foreach (var offer in ConnectFacts.Offers)
+            {
+                <li><MudText Typo="Typo.body1">@offer</MudText></li>
+            }
+        </ul>
+    </div>
+
+    <div>
+        <MudText Typo="Typo.h5" HtmlTag="h3">Endpoint</MudText>
         @foreach (var endpoint in McpFacts.Endpoints)
         {
             <MudText Typo="Typo.body1" Class="mm-connect-endpoint">@endpoint</MudText>
@@ -19,9 +36,37 @@
     </div>
 
     <div>
-        <MudText Typo="Typo.h5">Tools (@McpFacts.Tools.Count)</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="h3">HTTP</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">The same tools, limits and answers as MCP, as plain JSON, at @ConnectFacts.Origin and under the other name.</MudText>
+        <MudSimpleTable Dense="true" Class="mm-connect-http">
+            <tbody>
+                @foreach (var (verb, path, note) in ConnectFacts.Http)
+                {
+                    <tr><td><code>@verb</code></td><td><code>@path</code></td><td>@note</td></tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+        <ExampleButton Label="See an example" AriaLabel="See an example HTTP call" Title="Example: one HTTP call" TitleId="mm-example-http-title"
+                       Note="One call and the answer the server gave, saved when this site was built. Opening this sends no request. A live answer comes from each library's latest release, so it can differ.">
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3">Request</MudText>
+            <pre class="mm-example-code" tabindex="0" aria-label="Request">@ConnectExamples.HttpMethod @ConnectFacts.Origin@ConnectExamples.HttpPath
+Content-Type: application/json
+
+@ConnectExamples.HttpBody</pre>
+            <MudText Typo="Typo.subtitle2" HtmlTag="h3">Answer (200, application/json)</MudText>
+            <pre class="mm-example-code" tabindex="0" aria-label="Answer">@ConnectExamples.HttpResponse</pre>
+            @if (ConnectExamples.HttpResponseText is { } text)
+            {
+                <MudText Typo="Typo.subtitle2" HtmlTag="h3">Its text, as an agent reads it</MudText>
+                <pre class="mm-example-code" tabindex="0" aria-label="Its text, as an agent reads it">@text</pre>
+            }
+        </ExampleButton>
+    </div>
+
+    <div>
+        <MudText Typo="Typo.h5" HtmlTag="h3">Tools (@Tools.Count)</MudText>
         <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="1">
-            @foreach (var tool in McpFacts.Tools)
+            @foreach (var tool in Tools)
             {
                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="mm-connect-tool">@tool</MudChip>
             }
@@ -29,7 +74,7 @@
     </div>
 
     <div>
-        <MudText Typo="Typo.h5">Limits, as configured</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="h3">Limits, as configured</MudText>
         <MudSimpleTable Dense="true" Hover="true" Class="mm-connect-limits">
             <thead>
                 <tr><th>Limit</th><th>Value</th><th>Setting</th></tr>
@@ -46,19 +91,67 @@
     </div>
 
     <div>
-        <MudText Typo="Typo.h5">Repositories in scope (@McpFacts.Repos.Count)</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="h3">Repositories in scope (@McpFacts.Repos.Count)</MudText>
         <MudText Typo="Typo.body2" Class="mud-text-secondary">@string.Join(" · ", McpFacts.Repos)</MudText>
     </div>
 
     <div>
-        <MudText Typo="Typo.h5">Add it to a client</MudText>
+        <MudText Typo="Typo.h5" HtmlTag="h3">Add it to a client</MudText>
         <MudText Typo="Typo.caption" Class="mud-text-secondary">Claude Code (CLI)</MudText>
         <pre class="mm-connect-code">@McpFacts.ClaudeCli</pre>
     </div>
+
+    <div>
+        <MudText Typo="Typo.h5" HtmlTag="h3">For agents</MudText>
+        <MudText Typo="Typo.body1">Point an agent at <code class="mm-connect-agent" style="overflow-wrap:anywhere">@ConnectFacts.AgentAddress</code></MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">It answers plain text: what the service offers, how to connect, the limits and the skills. It is written when the service is built; nothing in the request changes it.</MudText>
+        <ExampleButton Label="See an example" AriaLabel="See an example of the agent text" Title="Example: what an agent gets" TitleId="mm-example-agent-title"
+                       Note="@AgentNote">
+            <pre class="mm-example-code" tabindex="0" aria-label="The agent text">@ConnectExamples.Agent</pre>
+        </ExampleButton>
+    </div>
+
+    @if (ConnectTabs.Present.Count > 1)
+    {
+        <div>
+            <MudText Typo="Typo.h5" HtmlTag="h3">The other tabs</MudText>
+            @foreach (var tab in ConnectTabs.Present.Skip(1))
+            {
+                <MudText Typo="Typo.body1"><MudLink Href="@ConnectTabs.Address(tab)">@tab.Label</MudLink> — @ConnectFacts.Blurb(tab)</MudText>
+            }
+        </div>
+    }
+
+    @if (SkillIndex.Names.Count > 0)
+    {
+        <div>
+            <MudText Typo="Typo.h5" HtmlTag="h3">Skills</MudText>
+            @foreach (var name in SkillIndex.Names)
+            {
+                var release = SkillIndex.Latest(name)!;
+                var tab = ConnectTabs.Present.FirstOrDefault(t => t.Skill == name);
+                <MudText Typo="Typo.body1" Class="mm-connect-skill">
+                    @release.Name @release.Version@(tab is null ? "" : " — on the ")@if (tab is not null)
+                    {<MudLink Href="@ConnectTabs.Address(tab)">@tab.Label</MudLink>@(" tab")}
+                </MudText>
+            }
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">Each skill is a zip of one SKILL.md and one small YAML file, with no scripts and nothing to run. Its tab has the download and its checksum.</MudText>
+        </div>
+    }
 </MudStack>
 
 @code {
+    /// <summary>Each present skill tab whose latest package is one we tested, with that test: one line each, first.</summary>
+    private static readonly IReadOnlyList<(ConnectTab Tab, SkillTest Test)> Wins =
+        ConnectTabs.Present.Where(t => t.Skill is not null)
+            .Select(t => (Tab: t, Test: SkillTests.For(SkillIndex.Latest(t.Skill!))))
+            .Where(x => x.Test is not null).Select(x => (x.Tab, x.Test!)).ToList();
+
     private ResearchLimits? _live;
+    private IReadOnlyList<string>? _liveTools;
+
+    /// <summary>The public tools from the running service (sorted, as the fallback is), or the published list.</summary>
+    private IReadOnlyList<string> Tools => _liveTools ?? McpFacts.Tools;
     // Only what the running service says; nothing is shown when it does not answer.
     private string? _version;
 
@@ -81,6 +174,10 @@
         ]
         : McpFacts.Limits;
 
+    private static readonly string AgentNote =
+        "The plain text the agent link answers with when skill downloads are on, saved when this site was built. Opening this sends no request. "
+        + "While skill downloads are paused, the part about skills reads only: " + ConnectExamples.AgentSkillsPausedLine;
+
     private static string KiB(int bytes) => $"{bytes / 1024} KiB";
 
     protected override async Task OnInitializedAsync()
@@ -97,5 +194,27 @@
         {
             _live = null; // rendered from the published defaults
         }
+        _liveTools = await ReadToolsAsync();
     }
+
+    /// <summary>The names in <c>api/v1/tools</c>, or null when it does not answer or answers with anything unexpected.</summary>
+    private async Task<IReadOnlyList<string>?> ReadToolsAsync()
+    {
+        try
+        {
+            using var response = await Http.GetAsync("../api/v1/tools");
+            if (!response.IsSuccessStatusCode) return null;
+            var list = await response.Content.ReadFromJsonAsync<ToolList>();
+            var names = list?.Tools?.Select(t => t.Name).Where(n => !string.IsNullOrEmpty(n)).Select(n => n!).Order(StringComparer.Ordinal).ToList();
+            return names is { Count: > 0 } ? names : null;
+        }
+        catch
+        {
+            return null; // rendered from the published list
+        }
+    }
+
+    private sealed record ToolList(List<ToolName>? Tools);
+
+    private sealed record ToolName(string? Name);
 }

@@ -14,7 +14,7 @@ namespace MudMaps.Server.Tests;
 /// <summary>Usage counters: what gets counted, how it is stored, and what the two endpoints answer.</summary>
 public class UsageTests
 {
-    private static readonly string[] Sites = ["space", "city", "colony", "islands"];
+    private static readonly string[] Sites = ["space", "city"];
 
     [Theory]
     // A document request is a view; the assets behind it are not.
@@ -24,9 +24,13 @@ public class UsageTests
     [InlineData("GET", "/city/index.html", "views", "city")]
     [InlineData("GET", "/space/app.css", null, null)]
     [InlineData("GET", "/notasite/", null, null)]
+    // A retired app is not a site: its old addresses are never counted under it.
+    [InlineData("GET", "/colony/", null, null)]
+    [InlineData("GET", "/islands/index.html", null, null)]
     // The Connect-via-MCP page, under any app, is one view bucket of its own.
-    [InlineData("GET", "/city/connect", "views", "connect")]
-    [InlineData("GET", "/space/connect/", "views", "connect")]
+    // The Connect page is counted where it is served, on a 200 only (security review R4a-7), never here.
+    [InlineData("GET", "/city/connect", null, null)]
+    [InlineData("GET", "/space/connect/", null, null)]
     [InlineData("GET", "/notasite/connect", null, null)]
     [InlineData("POST", "/city/connect", null, null)]
     [InlineData("GET", "/city/connect/extra", null, null)]
@@ -58,7 +62,7 @@ public class UsageTests
         // Every allowed event has a caller, and every caller's event is allowed: no dead buckets, no silent 400s.
         Assert.Equal(MudMaps.Shared.UsageEvents.Names.OrderBy(n => n, StringComparer.Ordinal),
             UsageCounters.TrackEvents.OrderBy(n => n, StringComparer.Ordinal));
-        // Colony and Islands left the switch, and their events with them.
+        // The retired apps' events left with their buttons.
         Assert.DoesNotContain("nav_colony", UsageCounters.TrackEvents);
         Assert.DoesNotContain("nav_islands", UsageCounters.TrackEvents);
     }
@@ -148,7 +152,7 @@ public class UsageTests
 /// graphify child can write to its folder. So only a small file is read, and only the buckets this server writes.</summary>
 public class UsageLoadTests
 {
-    private static readonly string[] Sites = ["space", "city", "colony", "islands"];
+    private static readonly string[] Sites = ["space", "city"];
     private static readonly TimeProvider Clock = new FixedClock(new DateTimeOffset(2026, 11, 24, 3, 0, 0, TimeSpan.Zero));
 
     private static (UsageCounters Counters, string File) Reopen(string json)
@@ -160,6 +164,27 @@ public class UsageLoadTests
 
     private static JsonElement Days(UsageCounters counters) =>
         JsonDocument.Parse(counters.Build().ToJsonString()).RootElement.GetProperty("days");
+
+    /// <summary>security review C-3: a state file written before the list swap that names MudXtra/MudXtra.CodeAnalysis in any
+    /// bucket brings none of it back; the buckets are a closed set (<c>IsKnownBucket</c>) and none is keyed by repository.</summary>
+    [Fact]
+    public void A_state_file_naming_the_repository_that_left_the_list_brings_none_of_it_back()
+    {
+        var json = """
+            { "days": { "2026-11-23": {
+              "views": { "space": 5, "MudXtra/MudXtra.CodeAnalysis": 3, "codeanalysis": 2 },
+              "mcp": { "list_prs": 4, "MudXtra/MudXtra.CodeAnalysis": 1 },
+              "api": { "MudXtra.CodeAnalysis": 1 },
+              "repos": { "MudXtra/MudXtra.CodeAnalysis": 7 } } } }
+            """;
+        var (counters, file) = Reopen(json);
+        var published = counters.Build().ToJsonString();
+        Assert.DoesNotContain("codeanalysis", published, StringComparison.OrdinalIgnoreCase);
+        var day = Days(counters).GetProperty("2026-11-23");
+        Assert.Equal(5, day.GetProperty("views").GetProperty("space").GetInt32());
+        Assert.Equal(4, day.GetProperty("mcp").GetProperty("list_prs").GetInt32());
+        File.Delete(file);
+    }
 
     [Fact]
     public void An_oversized_state_file_is_ignored()
@@ -174,6 +199,8 @@ public class UsageLoadTests
     [Fact]
     public void Foreign_kinds_keys_days_and_values_are_dropped_on_load()
     {
+        // The published version of mud-component-api, so the test outlives a version change; 9.9.9 is never published.
+        var version = MudMaps.Shared.SkillIndex.Latest("mud-component-api")!.Version;
         var (counters, file) = Reopen("""
             { "days": {
                 "2026-11-23": {
@@ -181,13 +208,15 @@ public class UsageLoadTests
                   "api": { "map": 2, "made_up": 1 },
                   "ui": { "nav_city": 1, "search_query": 4 },
                   "mcp": { "query_graph": 4, "rm_rf": 1 },
+                  "agent": { "text": 5, "html": 1 },
+                  "skills": { "index": 2, "mud-component-api@CURRENT.zip": 3, "mud-component-api@latest.zip": 1, "mud-component-api.md": 1, "mud-component-api@9.9.9.zip": 1, "evil.zip": 1 },
                   "secrets": { "x": 1 }
                 },
                 "not-a-day": { "views": { "space": 1 } },
                 "2026-13-45": { "views": { "space": 1 } },
                 "2026-11-22T00:00": { "views": { "space": 1 } }
             } }
-            """);
+            """.Replace("@CURRENT.zip", $"@{version}.zip"));
         var days = Days(counters);
         var day = Assert.Single(days.EnumerateObject());
         Assert.Equal("2026-11-23", day.Name);
@@ -195,7 +224,11 @@ public class UsageLoadTests
         Assert.Equal("chooser=2,connect=1,space=3", Keys("views"));
         Assert.Equal("map=2", Keys("api"));
         Assert.Equal("nav_city=1", Keys("ui"));
+        Assert.Contains("connect_tab_components", UsageCounters.TrackEvents);
+        Assert.DoesNotContain("connect_tab_nope", UsageCounters.TrackEvents);
         Assert.Equal("query_graph=4", Keys("mcp"));
+        Assert.Equal("text=5", Keys("agent"));
+        Assert.Equal($"index=2,mud-component-api.md=1,mud-component-api@{version}.zip=3,mud-component-api@latest.zip=1", Keys("skills"));
         Assert.False(day.Value.TryGetProperty("secrets", out _));
         File.Delete(file);
     }
@@ -203,7 +236,8 @@ public class UsageLoadTests
     [Fact]
     public void Old_colony_and_islands_nav_counts_are_dropped_on_load_but_their_page_views_are_kept()
     {
-        // The shape already deployed: nav_colony / nav_islands from before those buttons were removed.
+        // The shape already deployed: nav_colony / nav_islands from before those buttons were removed, and page views
+        // from before the two apps were retired. Neither is a site here any more; the views are history and stay.
         var (counters, file) = Reopen("""
             { "days": { "2026-11-23": {
                 "views": { "colony": 4, "islands": 2, "space": 7 },
@@ -297,7 +331,7 @@ public class UsageApiTests(WebApplicationFactory<Program> factory) : IClassFixtu
     private WebApplicationFactory<Program> App(string stateFile) => factory.WithWebHostBuilder(b =>
     {
         b.UseSetting("Maps:ReposRoot", "/nonexistent");
-        b.UseSetting("Maps:Sites:colony", "/nonexistent");
+        b.UseSetting("Maps:Sites:city", "/nonexistent");
         b.UseSetting("Usage:StateFile", stateFile);
         b.ConfigureServices(s =>
         {
@@ -341,6 +375,30 @@ public class UsageApiTests(WebApplicationFactory<Program> factory) : IClassFixtu
 
         using var doc = JsonDocument.Parse(await client.GetStringAsync("/api/stats"));
         Assert.False(doc.RootElement.GetProperty("days").GetProperty(DateTimeOffset.UtcNow.ToString("yyyy-MM-dd")).TryGetProperty("ui", out _));
+    }
+
+    [Fact]
+    public async Task Past_colony_and_islands_views_survive_a_restart_and_an_old_address_counts_only_as_a_chooser_view()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"mudmaps-usage-{Guid.NewGuid():N}.json");
+        File.WriteAllText(file, """{ "days": { "2026-11-20": { "views": { "colony": 4, "islands": 2, "space": 7 } } } }""");
+        var app = App(file);
+        var client = app.CreateClient(); // follows the redirect to the chooser, as a browser does
+
+        var landed = await client.GetAsync("/colony/");
+        Assert.Equal("/apps", landed.RequestMessage?.RequestUri?.AbsolutePath);
+
+        using var doc = JsonDocument.Parse(await (await client.GetAsync("/api/stats")).Content.ReadAsStringAsync());
+        var days = doc.RootElement.GetProperty("days");
+        Assert.Equal("colony=4,islands=2,space=7",
+            string.Join(",", days.GetProperty("2026-11-20").GetProperty("views").EnumerateObject().Select(k => $"{k.Name}={k.Value}")));
+        var todayViews = days.GetProperty(DateTimeOffset.UtcNow.ToString("yyyy-MM-dd")).GetProperty("views");
+        Assert.Equal("chooser=1", string.Join(",", todayViews.EnumerateObject().Select(k => $"{k.Name}={k.Value}")));
+
+        await app.DisposeAsync(); // the forced flush on shutdown writes the history back unchanged
+        using var written = JsonDocument.Parse(File.ReadAllText(file));
+        Assert.Equal(4, written.RootElement.GetProperty("days").GetProperty("2026-11-20").GetProperty("views").GetProperty("colony").GetInt32());
+        File.Delete(file);
     }
 
     [Fact]

@@ -16,6 +16,7 @@ A tools/call's behaviour is chosen by its first string argument (question, label
   nonjson   answer with plain text       big      answer with 300 KiB of JSON
   paths     text full of host paths      token    text with a GitHub token prefix
   errpath   a JSON-RPC error whose message and data hold paths
+  splittoken  a GitHub token prefix split by a zero-width space
 anything else: a small answer that starts with graphify's "Graph: <path> (N nodes)" header.
 """
 import json
@@ -52,6 +53,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        # This server is HTTP/1.0 and closes after every response; saying so stops .NET pooling the connection, whose
+        # reuse otherwise races the close and fails a call now and then with ResponseEnded (C2).
+        self.send_header("Connection", "close")
         self.end_headers()
         try:
             self.wfile.write(data)
@@ -92,13 +96,70 @@ class Handler(BaseHTTPRequestHandler):
         if first == "paths":
             return self.send(200, text(f"Graph: {graph} (7 nodes)\nfrom /home/user/x and /opt/graphify/lib/a.py and {GRAPH}\n"
                                        "NODE Foo [src=src/A.cs loc=L3 community=X]", is_error=True))
+        if first == "hidden":
+            # One hidden character of each class (security review N13), on a multi-line answer with indented lines.
+            return self.send(200, text(f"Graph: {graph} (5 nodes) | tool={params.get('name')}\n"
+                                       "NODE A\u0007b [control]\n  tab\there cr\r\n"
+                                       "NODE C­d [format]\n"
+                                       "NODE E‮f⁦g⁩ [bidi]\n"
+                                       "NODE H​i‍j﻿k [zero-width]\n"
+                                       "NODE L\U000E0041\U000E007Fm [tag]\n"
+                                       "NODE N o [line-separator]"))
         if first == "token":
             return self.send(200, text("leaked ghp_abcdefghijklmnopqrstuvwxyz0123456789"))
+        if first == "splittoken":
+            return self.send(200, text("leaked gh\u200bp_abcdefghijklmnopqrstuvwxyz0123456789"))
         if first == "errpath":
             return self.send(200, json.dumps({"jsonrpc": "2.0", "id": rid, "error": {
                 "code": -32603, "message": f"graph.json not found: {GRAPH}", "data": {"where": "/tmp/graphify/x"}}}))
+        if first.startswith("amb:") or first.startswith("amb_"):
+            return self.send(200, text(ambiguity(first)))
+        if first.startswith("trunc:"):
+            n = int(first[6:])
+            return self.send(200, text(f"Graph: {graph} (5 nodes) | tool={params.get('name')}\n\n[!] TRUNCATED: showing 4 of 9 nodes "
+                                       f"(~2000-token budget). The answer may be among the 5 cut nodes — raise the token budget to {n} "
+                                       f"to get all 9 (CLI: --budget {n}, MCP: token_budget={n}) or narrow the query."))
         name = params.get("name")
         return self.send(200, text(f"Graph: {graph} (5 nodes) | tool={name}\nNODE Foo [src=src/A.cs loc=L3 community=X]"))
+
+
+def ambiguity(first):
+    """graphify 0.9.108's ambiguity text. The label picks the case; a retried id picks the retry's answer."""
+    if first.startswith("amb:sleep:"):  # amb:sleep:<first call seconds>
+        time.sleep(float(first.split(":")[2]))
+        return amb_text(first, [("src/Real.cs", "amb_retry_slow"), ("real", "real")])
+    if first == "amb_retry_slow":
+        time.sleep(5)
+        return "retried slowly"
+    if first == "amb:one":
+        return amb_text(first, [("src/Real.cs", "amb_retry_ok"), ("realplaceholder", "realplaceholder")])
+    if first == "amb:merged":
+        return amb_text(first, [("MudBlazor/src/Real.cs", "MudBlazor::amb_retry_ok"), ("realplaceholder", "MudBlazor::realplaceholder")])
+    if first in ("amb_retry_ok", "MudBlazor::amb_retry_ok"):
+        return "Node: Real\n  ID: " + first + "\n  Source: src/Real.cs L1"
+    if first == "amb:scrub":
+        return amb_text(first, [("src/Real.cs", "amb_retry_scrub"), ("realplaceholder", "realplaceholder")])
+    if first == "amb_retry_scrub":
+        return "Node: Real\n  Source: /home/user/repos/x/src/Real.cs L1"
+    if first == "amb:twice":
+        return amb_text(first, [("src/Real.cs", "amb_again"), ("realplaceholder", "realplaceholder")])
+    if first == "amb_again":
+        return amb_text(first, [("src/Other.cs", "amb_retry_ok"), ("otherplaceholder", "otherplaceholder")])
+    if first == "amb:badid":
+        return amb_text(first, [("src/Real.cs", "bad id; rm"), ("realplaceholder", "realplaceholder")])
+    if first == "amb:two":
+        return amb_text(first, [("src/A.cs", "amb_retry_ok"), ("src/B.cs", "amb_b")])
+    if first == "amb:malformed":
+        return amb_text(first, [("src/Real.cs", "amb_retry_ok"), ("realplaceholder", "realplaceholder")]) + "\nextra line"
+    return amb_text(first, [("src/Real.cs", "amb_retry_ok"), ("realplaceholder", "realplaceholder")])
+
+
+def amb_text(label, candidates):
+    lines = [f"Ambiguous: '{label}' matches {len(candidates)} nodes in different files."]
+    for path, nid in candidates:
+        lines += [f"  {path}", f"    id: {nid}"]
+    lines.append(f"Retry with path::symbol using one of the paths above (e.g. <path>::{label}) or the full node id.")
+    return "\n".join(lines)
 
 
 def main():

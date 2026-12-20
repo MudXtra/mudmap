@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- The locked restore of the build entry runs with -r linux-x64 for the server; the lock file carries that runtime. -->
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -10,6 +13,21 @@
   <ItemGroup>
     <Content Remove="Research/graphify-tools.json" />
     <EmbeddedResource Include="Research/graphify-tools.json" LogicalName="MudMaps.Server.Research.graphify-tools.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shared table model and the TableFile reader only: no parser, no Roslyn (security review T5). -->
+    <ProjectReference Include="..\MudMaps.Tables\MudMaps.Tables.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The agent text, the skill packages and the scanner: built apart, so they cannot see the component, GitHub or PR code. -->
+    <ProjectReference Include="..\MudMaps.AgentText\MudMaps.AgentText.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The SDK this server was built with, printed by the check-identity and check-tables modes (design r2 §12.1). -->
+    <AssemblyMetadata Include="MudMaps.BuildSdk" Value="$(NETCoreSdkVersion)" />
   </ItemGroup>
 
   <ItemGroup>

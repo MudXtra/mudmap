@@ -10,8 +10,7 @@ public static class AppPreference
     public const string CookieName = "mm-app";
 
     /// <summary>The apps the UI offers: the chooser lists them, the root redirect follows them and only
-    /// they are remembered. Colony and Islands are still served by direct URL but are not offered, so a saved
-    /// <c>colony</c> or <c>islands</c> shows the chooser and opening one never overwrites a saved Space or City.
+    /// they are remembered. Any other saved value (a retired app's name included) shows the chooser.
     /// Must match <c>MudMaps.Shared.MapNav.All</c> (seen by a test through <c>UsageEvents.Names</c>).</summary>
     public static readonly IReadOnlyList<string> Listed = ["space", "city"];
 

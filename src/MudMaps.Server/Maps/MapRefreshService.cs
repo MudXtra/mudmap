@@ -124,7 +124,7 @@ public sealed class MapRefreshService(
         state.TokenExpiresAt = github.TokenExpiresAt;
         if (state.TokenExpiringSoon(clock.GetUtcNow()))
         {
-            log.LogWarning("GitHub token expires {Expiry:u}; regenerate GitHub_ReadOnly (1Password, Atlas Infrastructure) before then", state.TokenExpiresAt);
+            log.LogWarning("GitHub token expires {Expiry:u}; regenerate the read-only GitHub token before then", state.TokenExpiresAt);
         }
         return changed;
     }

@@ -1,0 +1,98 @@
+@* The Connect page, shared by the four apps (design 02321 section 1). The tabs come from ConnectTabs.Present, which
+   the server's direct-open allow-list also reads, so a tab and its address cannot drift. Each tab is a URL: choosing
+   one follows its link, so back, forward and reload move between tabs. Every string here is our own markup; the
+   only run-time values are the tool names and limits from our own service, rendered as text (security review R4b-1). *@
+@inject NavigationManager Nav
+@inject UsageTracker Usage
+
+<PageTitle>@Title(Current, AppTitle)</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.False" Gutters="false" Class="mm-wrap">
+    <MudStack Spacing="6">
+        <div>
+            <MudText Typo="Typo.h4" HtmlTag="h1" Class="mm-title mm-connect-h1">Connect</MudText>
+            <MudButton Href="@Nav.BaseUri" Variant="Variant.Text" Size="Size.Small">@BackLabel</MudButton>
+        </div>
+        @* The strip is a group of links, built like MapNav's app switch (design 02321 1.3): each tab is a URL, so a link
+           is the honest element for it. MudTabs 9.11 moves focus with the arrows but not with Home and End, which the
+           design's keyboard script requires, and the design does not patch MudTabs. The tab you are on is the
+           selected segment, a button marked aria-current, as MapNav marks the app you are on. *@
+        <nav aria-label="Connect sections" class="mm-nav mm-connect-tabs">
+            <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small" Class="mm-connect-strip">
+                @foreach (var tab in ConnectTabs.Present)
+                {
+                    var t = tab;
+                    if (t == Current)
+                    {
+                        <MudButton Class="mm-nav-on" aria-current="page">@t.Label</MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Href="@ConnectTabs.Address(t)" OnClick="@(() => Usage.Track(UsageEvents.ConnectTab(t.Slug)))">@t.Label</MudButton>
+                    }
+                }
+            </MudButtonGroup>
+        </nav>
+        <section class="mm-connect-panel" aria-labelledby="mm-connect-panel-title" @key="Current.Slug">
+            @switch (Current.Kind)
+            {
+                case ConnectTabKind.Mcp:
+                    <McpConnect />
+                    break;
+                case ConnectTabKind.Skill:
+                    <SkillPanel Tab="Current" />
+                    break;
+                case ConnectTabKind.Tour:
+                    <TourPanel Video="ConnectFacts.Tour!" />
+                    break;
+            }
+        </section>
+    </MudStack>
+</MudContainer>
+
+@code {
+    /// <summary>The tab segment of the address, <c>connect/{Tab}</c>; null on the bare <c>connect</c>.</summary>
+    [Parameter] public string? Tab { get; set; }
+
+    /// <summary>The app's own title, as its other pages use it.</summary>
+    [Parameter, EditorRequired] public string AppTitle { get; set; } = "";
+
+    /// <summary>The app's "Back to the ..." label.</summary>
+    [Parameter, EditorRequired] public string BackLabel { get; set; } = "";
+
+    private int _index;
+
+    /// <summary>The document title: the tab, the page, then the app.</summary>
+    public static string Title(ConnectTab tab, string appTitle) => $"{tab.Label} · Connect · {appTitle}";
+
+    private ConnectTab Current => ConnectTabs.Present[_index];
+
+    /// <summary>The present tab an address segment names, compared ordinally as the server does; null for anything else.
+    /// The bare address and <c>connect/mcp</c> both name the MCP tab.</summary>
+    public static ConnectTab? Resolve(string? segment) =>
+        segment is null ? ConnectTabs.Present[0] : ConnectTabs.Present.FirstOrDefault(t => string.Equals(t.Slug, segment, StringComparison.Ordinal));
+
+    protected override void OnParametersSet()
+    {
+        var tab = Resolve(Tab);
+        // One canonical address per tab: connect/mcp, and a slug the server would not serve (reachable only by in-app
+        // navigation), are replaced in place by the canonical address, without a new history entry.
+        if (tab is null || (Tab is not null && tab.Kind == ConnectTabKind.Mcp))
+        {
+            tab ??= ConnectTabs.Present[0];
+            _index = Index(tab);
+            Nav.NavigateTo(ConnectTabs.Address(tab), new NavigationOptions { ReplaceHistoryEntry = true });
+            return;
+        }
+        _index = Index(tab);
+    }
+
+    private static int Index(ConnectTab tab)
+    {
+        for (var i = 0; i < ConnectTabs.Present.Count; i++)
+            if (ConnectTabs.Present[i] == tab) return i;
+        return 0;
+    }
+
+
+}

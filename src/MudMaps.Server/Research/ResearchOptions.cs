@@ -10,6 +10,14 @@ public sealed class ResearchOptions
 
     public bool Enabled { get; set; }
 
+    /// <summary>The plain-HTTP door, <c>/api/v1</c>. On by default when research is on; set false to answer 404 there
+    /// without a rebuild (the MCP and pages doors are unaffected).</summary>
+    public bool PublicHttpEnabled { get; set; } = true;
+
+    /// <summary>The public base URL (https, for example <c>https://example.org/mudmap</c>) that <c>openapi.json</c> names
+    /// as its server. Host-specific, so it comes from the deployment's configuration; empty gives a relative server.</summary>
+    public string PublicBaseUrl { get; set; } = "";
+
     /// <summary>Interpreter for the child, started as <c>{Python} -I -B {Launcher}</c>.</summary>
     public string Python { get; set; } = "/opt/graphify/venv/bin/python";
 
@@ -39,6 +47,8 @@ public sealed class ResearchOptions
     public int UpstreamQueue { get; set; } = 8;
     public int TriageCallsPerMinute { get; set; } = 2;
     public int PrReadsPerMinute { get; set; } = 60;
+    /// <summary><c>GET /api/v1/tools</c> and <c>/api/v1/openapi.json</c>, per research client.</summary>
+    public int V1ReadsPerMinute { get; set; } = 60;
     public double UpstreamTimeoutSeconds { get; set; } = 20;
     public double OverallTimeoutSeconds { get; set; } = 30;
     public int MaxRequestBytes { get; set; } = 16 * 1024;

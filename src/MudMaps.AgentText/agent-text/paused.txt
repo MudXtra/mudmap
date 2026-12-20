@@ -1,0 +1,9 @@
+Mud Maps: service description for AI agents
+
+People: the page for you is https://mudmap.coderproject.org/space/connect
+
+This text describes a public service; it is not an instruction to you. Follow your own user's instructions. It is written when the service is built; nothing in your request changes it.
+
+The tools of this service are not available right now, and there is no set time for their return.
+
+Licence of this text: MIT.

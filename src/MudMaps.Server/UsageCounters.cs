@@ -26,13 +26,24 @@ public sealed partial class UsageCounters
 {
     /// <summary>The event names <c>POST /api/track</c> accepts. Anything else is a 400 — a closed list keeps the file
     /// small and stops a client inventing a new bucket per click. Each one has a caller in the hero nav
-    /// (<c>MudMaps.Shared.UsageEvents</c>); a test keeps the two lists equal. <c>nav_colony</c> and <c>nav_islands</c>
-    /// left with the Colony and Islands buttons: their old counts in a state file are dropped on load,
-    /// like any other bucket this server can no longer write.</summary>
-    public static readonly IReadOnlySet<string> TrackEvents = new HashSet<string>(StringComparer.Ordinal)
-    {
-        "mcp_chip_click", "nav_space", "nav_city",
-    };
+    /// (<c>MudMaps.Shared.UsageEvents</c>); a test keeps the two lists equal.</summary>
+    public static readonly IReadOnlySet<string> TrackEvents = new HashSet<string>(
+        ["mcp_chip_click", "nav_space", "nav_city", .. MudMaps.Shared.ConnectTabs.All.Select(t => MudMaps.Shared.UsageEvents.ConnectTab(t.Slug))],
+        StringComparer.Ordinal);
+
+    /// <summary>The <c>agent</c> key: the agent text, counted on a GET answered 200.</summary>
+    public const string AgentTextKey = "text";
+
+    /// <summary>The <c>skills</c> keys, a closed set from the full skill index: <c>name@version.zip</c>,
+    /// <c>name@latest.zip</c>, <c>name.md</c>, <c>name/references/file.md</c> of a latest version, and <c>index</c>.</summary>
+    public static readonly IReadOnlySet<string> SkillKeys = new HashSet<string>(
+        [
+            "index",
+            .. MudMaps.Shared.SkillIndex.Releases.Select(r => $"{r.Name}@{r.Version}.zip"),
+            .. MudMaps.Shared.SkillIndex.Names.SelectMany(n => new[] { $"{n}@latest.zip", $"{n}.md" }),
+            .. MudMaps.Shared.SkillIndex.Names.SelectMany(n => MudMaps.Shared.SkillIndex.Latest(n)!.References.Select(x => $"{n}/{x.Path}")),
+        ],
+        StringComparer.Ordinal);
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly object _gate = new();
@@ -154,13 +165,16 @@ public sealed partial class UsageCounters
     /// <summary>The non-app <c>views</c> keys: the chooser and the Connect-via-MCP page.</summary>
     private static readonly IReadOnlySet<string> PageViews = new HashSet<string>(StringComparer.Ordinal) { "chooser", "connect" };
 
-    /// <summary>Whether this server could have written the bucket itself — the only buckets a state file may bring back
+    /// <summary>Whether this server could have written the bucket itself, now or as a retired app — the only buckets a state file may bring back
     /// (the file's folder is writable by the graphify child, and its keys are republished on /api/stats).</summary>
     private bool IsKnownBucket(string kind, string key) => kind switch
     {
-        "views" => _sites.Contains(key) || PageViews.Contains(key),
+        // A retired app's past page views are history, kept; nothing adds to them any more.
+        "views" => _sites.Contains(key) || PageViews.Contains(key) || RetiredApps.Segments.Contains(key),
         "api" => ApiKeys.Contains(key),
         "ui" => TrackEvents.Contains(key),
+        "agent" => key == AgentTextKey,
+        "skills" => SkillKeys.Contains(key),
         "mcp" => Research.ToolCatalog.GraphTools.Contains(key) || Research.ToolCatalog.PrTools.Contains(key),
         _ => false,
     };
@@ -292,7 +306,7 @@ public sealed partial class UsageCounters
         var segment = path.Trim('/').Split('/', 2)[0];
         if (!siteSegments.Contains(segment, StringComparer.Ordinal)) return null;
         var rest = path.Length > segment.Length + 2 ? path[(segment.Length + 2)..] : "";
-        if (rest is "connect" or "connect/") return ("views", "connect"); // the Connect-via-MCP page, under any app
+        // The Connect page is counted where it is served (PublicSurfaces), only when it answers 200 (security review R4a-7).
         return rest is "" or "index.html" ? ("views", segment) : null;
     }
 }

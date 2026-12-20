@@ -1,0 +1,57 @@
+@* "See an example" on the MCP tab (owner decision): a button that opens a popup with one saved sample. The sample is
+   compiled into the app (ConnectExamples), so opening it sends no request. The popup closes with its close button or
+   Escape, and focus returns to the button. *@
+
+<MudButton @ref="_button" Variant="Variant.Outlined" Size="Size.Small" Class="mm-example-open mt-2" aria-haspopup="dialog" aria-label="@AriaLabel"
+           StartIcon="@Icons.Material.Outlined.Visibility" OnClick="Open">@Label</MudButton>
+
+<MudDialog @bind-Visible:get="_open" @bind-Visible:set="OnVisibleChanged" Options="Options" Class="mm-example"
+           AriaLabelledBy="@TitleId">
+    <TitleContent>
+        <MudText Typo="Typo.h6" HtmlTag="h2" id="@TitleId">@Title</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary mb-3">@Note</MudText>
+        @ChildContent
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Close" Class="mm-example-close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter, EditorRequired] public string AriaLabel { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired] public string TitleId { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Note { get; set; } = "";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private static readonly DialogOptions Options = new()
+    {
+        CloseOnEscapeKey = true,
+        CloseButton = true,
+        BackdropClick = true,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Medium,
+    };
+
+    private MudButton? _button;
+    private bool _open;
+
+    private void Open() => _open = true;
+
+    private Task Close() => OnVisibleChanged(false);
+
+    private async Task OnVisibleChanged(bool visible)
+    {
+        var closed = _open && !visible;
+        _open = visible;
+        if (closed && _button is not null) await _button.FocusAsync();
+    }
+}

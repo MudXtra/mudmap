@@ -1,0 +1,1312 @@
+{
+ "_note": "Frozen NuGet map for tests, made by make-nuget-map.py from api.nuget.org answers captured 2026-11-29 with no token: per package, the stable versions of its newest two majors, the registration's listed flag and the nuspec repository commit. githubTagCommit/sameAsTag compare it with the frozen GitHub release map of merrick:02360 where that map has the tag (sentinel:02407 section 3, recommended).",
+ "packages": {
+  "MudBlazor": {
+   "repository": "MudBlazor/MudBlazor",
+   "versions": [
+    {
+     "version": "8.0.0",
+     "listed": true,
+     "commit": "573917ff9b2388ce09f82c14d02db332a108c395",
+     "githubTagCommit": "573917ff9b2388ce09f82c14d02db332a108c395",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.1.0",
+     "listed": false,
+     "commit": "69621334ad5656fdd88f83ab07038fc73bc40cd4",
+     "githubTagCommit": "69621334ad5656fdd88f83ab07038fc73bc40cd4",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.2.0",
+     "listed": true,
+     "commit": "c31c79c708fbbb9cb34faad144576a279eaab8ff",
+     "githubTagCommit": "c31c79c708fbbb9cb34faad144576a279eaab8ff",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.3.0",
+     "listed": true,
+     "commit": "b40ab85516ae8cf2656dfc2022a6fbf1eac505d2",
+     "githubTagCommit": "b40ab85516ae8cf2656dfc2022a6fbf1eac505d2",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.4.0",
+     "listed": false,
+     "commit": "0b959056202d96d3205ee57ec77dfd710f2670fa",
+     "githubTagCommit": "0b959056202d96d3205ee57ec77dfd710f2670fa",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.5.0",
+     "listed": true,
+     "commit": "dd76e577f0758b3c9eb1bd4c7f88d509c70d9cb1",
+     "githubTagCommit": "dd76e577f0758b3c9eb1bd4c7f88d509c70d9cb1",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.5.1",
+     "listed": true,
+     "commit": "11a8013d6385b68ea0950912b9bd212d95c6ce5a",
+     "githubTagCommit": "11a8013d6385b68ea0950912b9bd212d95c6ce5a",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.6.0",
+     "listed": true,
+     "commit": "4314021e2388a7461416f83fbc407ebb12128239",
+     "githubTagCommit": "4314021e2388a7461416f83fbc407ebb12128239",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.7.0",
+     "listed": true,
+     "commit": "dc769dcfdda3e5766e1cad6b86581833adc7ab05",
+     "githubTagCommit": "dc769dcfdda3e5766e1cad6b86581833adc7ab05",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.8.0",
+     "listed": true,
+     "commit": "90a68122e5d78cb7abea6fa8b8558a82fdd90fcb",
+     "githubTagCommit": "90a68122e5d78cb7abea6fa8b8558a82fdd90fcb",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.9.0",
+     "listed": true,
+     "commit": "994aa57f6fdbb0b2661462b8178267ec16728e80",
+     "githubTagCommit": "994aa57f6fdbb0b2661462b8178267ec16728e80",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.10.0",
+     "listed": true,
+     "commit": "750d6049446079a4c73d483b5cfff45abb23999e",
+     "githubTagCommit": "750d6049446079a4c73d483b5cfff45abb23999e",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.11.0",
+     "listed": true,
+     "commit": "1b5ac83b5c3a5d61e016030c26a66f7d348a2705",
+     "githubTagCommit": "1b5ac83b5c3a5d61e016030c26a66f7d348a2705",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.12.0",
+     "listed": true,
+     "commit": "97abdd83e5de5f8c9f641d242a2f958d6dd03599",
+     "githubTagCommit": "97abdd83e5de5f8c9f641d242a2f958d6dd03599",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.13.0",
+     "listed": true,
+     "commit": "804b5c89666d6febf49144ff3d10e28a29db4caa",
+     "githubTagCommit": "804b5c89666d6febf49144ff3d10e28a29db4caa",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.14.0",
+     "listed": true,
+     "commit": "4ac31aee722c22980dc4d7fb635a49d2d500ac28",
+     "githubTagCommit": "4ac31aee722c22980dc4d7fb635a49d2d500ac28",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.15.0",
+     "listed": true,
+     "commit": "3ec80a093324d8ae6ab875b74d422a17ed86ad56",
+     "githubTagCommit": "3ec80a093324d8ae6ab875b74d422a17ed86ad56",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "2c6bff7ada7c96347089be6049adf434bee7a295",
+     "githubTagCommit": "2c6bff7ada7c96347089be6049adf434bee7a295",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.1.0",
+     "listed": true,
+     "commit": "a5fb425f8e5d8aaa3f8f639f94d3d074579a76df",
+     "githubTagCommit": "a5fb425f8e5d8aaa3f8f639f94d3d074579a76df",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.2.0",
+     "listed": true,
+     "commit": "ff976f27d94d0ea8add3fda5a03a2a0f95217eaf",
+     "githubTagCommit": "ff976f27d94d0ea8add3fda5a03a2a0f95217eaf",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.3.0",
+     "listed": true,
+     "commit": "6d74c578431bf76f89b5d49c3a9b3794ef63b33a",
+     "githubTagCommit": "6d74c578431bf76f89b5d49c3a9b3794ef63b33a",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.4.0",
+     "listed": true,
+     "commit": "b0319b7b84975ee4440723f128a92cd678c04778",
+     "githubTagCommit": "b0319b7b84975ee4440723f128a92cd678c04778",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.5.0",
+     "listed": true,
+     "commit": "2edafc11c8b8d9d03ae67f6c6d6905bfb576d25c",
+     "githubTagCommit": "2edafc11c8b8d9d03ae67f6c6d6905bfb576d25c",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.6.0",
+     "listed": true,
+     "commit": "ef59e90d2f150a5d7f4d7e8201ed84af12b2630b",
+     "githubTagCommit": "ef59e90d2f150a5d7f4d7e8201ed84af12b2630b",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.7.0",
+     "listed": true,
+     "commit": "eba929f63366edee9ff916fee748148bb7921a87",
+     "githubTagCommit": "eba929f63366edee9ff916fee748148bb7921a87",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.8.0",
+     "listed": true,
+     "commit": "bbe0ab00284c5eaa69eb6cc4d05806aa3f89ea2e",
+     "githubTagCommit": "bbe0ab00284c5eaa69eb6cc4d05806aa3f89ea2e",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.9.0",
+     "listed": true,
+     "commit": "3d85eed63a2c886d0a2e37f9f0cad78be655ad1c",
+     "githubTagCommit": "3d85eed63a2c886d0a2e37f9f0cad78be655ad1c",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.10.0",
+     "listed": true,
+     "commit": "0147a6c43c8ae584ee19cc2a0d77f8e61153a711",
+     "githubTagCommit": "0147a6c43c8ae584ee19cc2a0d77f8e61153a711",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.0",
+     "listed": true,
+     "commit": "2cd67df159c17c18c174176e7b7d82cc630c84cb",
+     "githubTagCommit": "2cd67df159c17c18c174176e7b7d82cc630c84cb",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.12.0",
+     "listed": true,
+     "commit": "1d3dc76c61fcf184617ed56f2f7c89bd01b19aeb",
+     "githubTagCommit": "1d3dc76c61fcf184617ed56f2f7c89bd01b19aeb",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.13.0",
+     "listed": true,
+     "commit": "964e542436f9ac11cb9e0eacb8b2e83557c8c265",
+     "githubTagCommit": "964e542436f9ac11cb9e0eacb8b2e83557c8c265",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "b8eb95bf45fc34b24714e6d46a8a6bbd3696053e",
+     "githubTagCommit": "b8eb95bf45fc34b24714e6d46a8a6bbd3696053e",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "MudBlazor.Extensions": {
+   "repository": "fgilde/MudBlazor.Extensions",
+   "versions": [
+    {
+     "version": "8.0.0",
+     "listed": true,
+     "commit": "7cc7b81c8a8fbffadb44bd8114666793bc262024",
+     "githubTagCommit": "7cc7b81c8a8fbffadb44bd8114666793bc262024",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.0.1",
+     "listed": true,
+     "commit": "c3a4c7a07d19ea01a6f6acacf5d032506a6caf1b",
+     "githubTagCommit": "c3a4c7a07d19ea01a6f6acacf5d032506a6caf1b",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.2.0",
+     "listed": true,
+     "commit": "6934c5a90a62d60102b98fa112e621509e04ca77",
+     "githubTagCommit": "6934c5a90a62d60102b98fa112e621509e04ca77",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.2.1",
+     "listed": true,
+     "commit": "3e8d8fb2585e6bb4ea0117d50107dba32440bb85",
+     "githubTagCommit": "3e8d8fb2585e6bb4ea0117d50107dba32440bb85",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.3.0",
+     "listed": true,
+     "commit": "de1d522e11986d2c35272c5cf2cf11d41b7c8218",
+     "githubTagCommit": "de1d522e11986d2c35272c5cf2cf11d41b7c8218",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.3.1",
+     "listed": true,
+     "commit": "b40b1330a4cd80d1effe31368043a5b5f9060d8d",
+     "githubTagCommit": "b40b1330a4cd80d1effe31368043a5b5f9060d8d",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.5.0",
+     "listed": true,
+     "commit": "bf1e43d3ac9aa3cd70319818ff82e7ccf3c2fcbb",
+     "githubTagCommit": "bf1e43d3ac9aa3cd70319818ff82e7ccf3c2fcbb",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.5.1",
+     "listed": false,
+     "commit": "e3412b322546dec4d058ff792f0c0410d9eb1a8d"
+    },
+    {
+     "version": "8.5.2",
+     "listed": true,
+     "commit": "55a5328ce354025ca28ddde7c2e20f478ff154d4",
+     "githubTagCommit": "55a5328ce354025ca28ddde7c2e20f478ff154d4",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.6.0",
+     "listed": true,
+     "commit": "ccddc327c41b65cd1a67f3b2d24a40c2d39c8d0b",
+     "githubTagCommit": "ccddc327c41b65cd1a67f3b2d24a40c2d39c8d0b",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.6.1",
+     "listed": true,
+     "commit": "e6600652c1d766d52cf921226172db73c610d958",
+     "githubTagCommit": "e6600652c1d766d52cf921226172db73c610d958",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.7.0",
+     "listed": true,
+     "commit": "d94a9831b21d7b9ce56b8389577b17a593419d0c",
+     "githubTagCommit": "d94a9831b21d7b9ce56b8389577b17a593419d0c",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.8.0",
+     "listed": true,
+     "commit": "9d27e7007b52613d1c6cb65331ac9ed9ac40ea44",
+     "githubTagCommit": "9d27e7007b52613d1c6cb65331ac9ed9ac40ea44",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.9.0",
+     "listed": true,
+     "commit": "d7e0b7a8c20f6dbf9bb398937923b34ac0511d48",
+     "githubTagCommit": "d7e0b7a8c20f6dbf9bb398937923b34ac0511d48",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.11.0",
+     "listed": true,
+     "commit": "2e9c065ca546b8d13d53a558ab34d6a4d20db6f8",
+     "githubTagCommit": "2e9c065ca546b8d13d53a558ab34d6a4d20db6f8",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.12.0",
+     "listed": true,
+     "commit": "e09683a863630adb1bd507d3aa879b4b3d3a8a6d",
+     "githubTagCommit": "e09683a863630adb1bd507d3aa879b4b3d3a8a6d",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.13.0",
+     "listed": true,
+     "commit": "8762e1166ce44cc0c5690485c722b9e92ea6b69a",
+     "githubTagCommit": "8762e1166ce44cc0c5690485c722b9e92ea6b69a",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.13.1",
+     "listed": true,
+     "commit": "4f0d29acb2bb8941ebc5c65186b14faaa9165e41",
+     "githubTagCommit": "4f0d29acb2bb8941ebc5c65186b14faaa9165e41",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.14.0",
+     "listed": true,
+     "commit": "957357ada67b53942addb3973acf3302bb70dc4e",
+     "githubTagCommit": "957357ada67b53942addb3973acf3302bb70dc4e",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.14.1",
+     "listed": true,
+     "commit": "c8b9afa704569ee46c77b7cb1ba0fae166aeb8e1",
+     "githubTagCommit": "c8b9afa704569ee46c77b7cb1ba0fae166aeb8e1",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.14.2",
+     "listed": true,
+     "commit": "5db30e811b28d0c77bac921716796d96da33ebb4",
+     "githubTagCommit": "5db30e811b28d0c77bac921716796d96da33ebb4",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.15.0",
+     "listed": true,
+     "commit": "3201eca5d6cea6910b6bf3a920f177610f924e94",
+     "githubTagCommit": "3201eca5d6cea6910b6bf3a920f177610f924e94",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.15.1",
+     "listed": true,
+     "commit": "16c0dc108c24eca91f4c6328a1068e932566d70a",
+     "githubTagCommit": "16c0dc108c24eca91f4c6328a1068e932566d70a",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "bfbf138f3994d9238724551fca6beb1ab967bb3d",
+     "githubTagCommit": "bfbf138f3994d9238724551fca6beb1ab967bb3d",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.1",
+     "listed": true,
+     "commit": "bda574040aa732794915e89d31c9165b94676a36",
+     "githubTagCommit": "bda574040aa732794915e89d31c9165b94676a36",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.2.0",
+     "listed": true,
+     "commit": "00400809eff1fdb68f3b34c9136d44f1ec34a066",
+     "githubTagCommit": "00400809eff1fdb68f3b34c9136d44f1ec34a066",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.3.0",
+     "listed": true,
+     "commit": "adde975f7ebfba858249058d0af28b7c01be7cc2",
+     "githubTagCommit": "adde975f7ebfba858249058d0af28b7c01be7cc2",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.4.0",
+     "listed": true,
+     "commit": "16e1f69e1ccf81cc63e8978431b1115fcf185eb1",
+     "githubTagCommit": "16e1f69e1ccf81cc63e8978431b1115fcf185eb1",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.4.1",
+     "listed": true,
+     "commit": "7f5f0f795c0fb5e30c42601c89cc2cfab48f2986",
+     "githubTagCommit": "7f5f0f795c0fb5e30c42601c89cc2cfab48f2986",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.5.0",
+     "listed": true,
+     "commit": "14a7cd452e8ac3cdd22d8abc6f45dc954455bbec",
+     "githubTagCommit": "14a7cd452e8ac3cdd22d8abc6f45dc954455bbec",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.7.0",
+     "listed": true,
+     "commit": "c4599e18644ff0c5d6924560c53fe5bc75505476",
+     "githubTagCommit": "c4599e18644ff0c5d6924560c53fe5bc75505476",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.8.0",
+     "listed": true,
+     "commit": "ddb56d53513128d685aa645eb36b5691cb19607b",
+     "githubTagCommit": "ddb56d53513128d685aa645eb36b5691cb19607b",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.9.0",
+     "listed": true,
+     "commit": "ee6fa9fdf895d5de1fcfdefd63a6722b469fede8",
+     "githubTagCommit": "ee6fa9fdf895d5de1fcfdefd63a6722b469fede8",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.10.0",
+     "listed": true,
+     "commit": "282cab79616ef2cb52cf94dcb993cbea63062d4f",
+     "githubTagCommit": "282cab79616ef2cb52cf94dcb993cbea63062d4f",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.0",
+     "listed": true,
+     "commit": "1fcbb257ac4da668d760dae2d816b0c856593beb",
+     "githubTagCommit": "1fcbb257ac4da668d760dae2d816b0c856593beb",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.1",
+     "listed": true,
+     "commit": "ca1be196670050aaeb471c3e49b742e0ab09b924",
+     "githubTagCommit": "ca1be196670050aaeb471c3e49b742e0ab09b924",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.2",
+     "listed": true,
+     "commit": "c8ea36ba5125cc2cef8821e196365ddf8fe8da4d",
+     "githubTagCommit": "c8ea36ba5125cc2cef8821e196365ddf8fe8da4d",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.3",
+     "listed": true,
+     "commit": "0eb791248a55ec1cce4c40bc3408c336b97667ed",
+     "githubTagCommit": "0eb791248a55ec1cce4c40bc3408c336b97667ed",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.4",
+     "listed": true,
+     "commit": "105f035be1b5d2153d40060491661d101c3c5f91",
+     "githubTagCommit": "105f035be1b5d2153d40060491661d101c3c5f91",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.5",
+     "listed": true,
+     "commit": "1ca8239a146bc5a4069ed566a7e82a10dafd8d05",
+     "githubTagCommit": "1ca8239a146bc5a4069ed566a7e82a10dafd8d05",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.6",
+     "listed": true,
+     "commit": "60021a59e9bf67bea81df11db203b38a23167b6d",
+     "githubTagCommit": "60021a59e9bf67bea81df11db203b38a23167b6d",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.12.0",
+     "listed": false,
+     "commit": "6fb34750aaa9037d4a575e719527f07271d87f06",
+     "githubTagCommit": "6fb34750aaa9037d4a575e719527f07271d87f06",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.12.1",
+     "listed": true,
+     "commit": "e669c68c7cff264cfc2b97ecf2d9fa9ce073f34d",
+     "githubTagCommit": "e669c68c7cff264cfc2b97ecf2d9fa9ce073f34d",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.12.2",
+     "listed": true,
+     "commit": "45b84c7aab8637b6801890a727b4114afb9af281",
+     "githubTagCommit": "45b84c7aab8637b6801890a727b4114afb9af281",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.13.0",
+     "listed": false,
+     "commit": "73117ddd6169a0e2f1cb0a987e95e4bfdbfbefab",
+     "githubTagCommit": "73117ddd6169a0e2f1cb0a987e95e4bfdbfbefab",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.13.1",
+     "listed": true,
+     "commit": "1dd94b3c25a20fe821e24e87fb47b22656c66ae3",
+     "githubTagCommit": "1dd94b3c25a20fe821e24e87fb47b22656c66ae3",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "0ceb7f3a4cd928b003ae41cb95070ce9b32395f6",
+     "githubTagCommit": "0ceb7f3a4cd928b003ae41cb95070ce9b32395f6",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "CodeBeam.MudBlazor.Extensions": {
+   "repository": "CodeBeamOrg/CodeBeam.MudBlazor.Extensions",
+   "versions": [
+    {
+     "version": "8.0.0",
+     "listed": true,
+     "commit": "bd04a4bb0f1f15be8e3b9955aad8501478f13a26"
+    },
+    {
+     "version": "8.1.0",
+     "listed": true,
+     "commit": "48ce6ae9fb15300c8fbdfd9ab9ac85ef08b10b22",
+     "githubTagCommit": "6b2235bb33cfb7a9f3d55f038bee2cc3d8d59dad",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.2.0",
+     "listed": true,
+     "commit": "3fa432a19c5aaf3664406c768e09cc546cd5ca94",
+     "githubTagCommit": "3fa432a19c5aaf3664406c768e09cc546cd5ca94",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.2.1",
+     "listed": true,
+     "commit": "be027d6fa8b7c0817f8bed67d9742a3d3fc98d2f",
+     "githubTagCommit": "2c50433f1664ad7bb3be181ab46502663bcb0628",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.2.2",
+     "listed": true,
+     "commit": "c2b021f397bef4de1a33a6e68e2f1d9f7427c848",
+     "githubTagCommit": "68029b9613389b2c957008ca7e90ad7f5d0aed78",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.2.3",
+     "listed": true,
+     "commit": "87d90978087fb44afc1935abb0ce1e782d777b5d",
+     "githubTagCommit": "dcd8e987e976e5228d53743f2a84ebdda9d393d2",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.2.4",
+     "listed": true,
+     "commit": "598399e864fbeda749111919e2c0fc36aaa6e97c",
+     "githubTagCommit": "56c6da30b6a427bb68a97141a06877c750b37357",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.2.5",
+     "listed": true,
+     "commit": "afdffac209416ef0cc6485bd05bdc78fe9e30153",
+     "githubTagCommit": "58aee8334970ee1fa05bfbd94e5b9efbe984a341",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.2.6",
+     "listed": true,
+     "commit": "e71d6f821ab1a980048384fbd7cde7ef077d4834",
+     "githubTagCommit": "e71d6f821ab1a980048384fbd7cde7ef077d4834",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.3.0",
+     "listed": true,
+     "commit": "686d702d216123b4892c14d12d2385a7981235e8",
+     "githubTagCommit": "686d702d216123b4892c14d12d2385a7981235e8",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "3e659d2c811f0829877be444ef0b0a3911b56b79",
+     "githubTagCommit": "3e659d2c811f0829877be444ef0b0a3911b56b79",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.1",
+     "listed": true,
+     "commit": "07a60d9c75c68184fdd5ae788f9571a651842683",
+     "githubTagCommit": "07a60d9c75c68184fdd5ae788f9571a651842683",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.2",
+     "listed": true,
+     "commit": "64723135de1136e243bd5864305c40ba90ff951c",
+     "githubTagCommit": "0e5282e4376f0dc4a2b5af0ac2aff15e3b7e20a6",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.0.3",
+     "listed": true,
+     "commit": "97424ebd5541db2cae4ee1cf98c4222cdb4f0fc6",
+     "githubTagCommit": "97424ebd5541db2cae4ee1cf98c4222cdb4f0fc6",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.4",
+     "listed": true,
+     "commit": "0b08b254f752ec4204cf21be9731daa6a774e987",
+     "githubTagCommit": "0b08b254f752ec4204cf21be9731daa6a774e987",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.5",
+     "listed": true,
+     "commit": "0d8154927bfb02e66582912422b70702dea4f7b6",
+     "githubTagCommit": "0d8154927bfb02e66582912422b70702dea4f7b6",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.1.0",
+     "listed": true,
+     "commit": "b750a06914b17bc479a4297cc214a7069cbcc033",
+     "githubTagCommit": "b750a06914b17bc479a4297cc214a7069cbcc033",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.2.0",
+     "listed": true,
+     "commit": "098232b0dffcd5f7ed870ab61446881e831c8387",
+     "githubTagCommit": "13e78a2567231a94654804f547a62dbfdf61950d",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.3.0",
+     "listed": true,
+     "commit": "3a71ee9f01a9c9cc16602133ca10e90a28f40c19",
+     "githubTagCommit": "3a71ee9f01a9c9cc16602133ca10e90a28f40c19",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.3.1",
+     "listed": true,
+     "commit": "846dc4b29fa15cc2ac6e37d0d301e4d998b0735e",
+     "githubTagCommit": "846dc4b29fa15cc2ac6e37d0d301e4d998b0735e",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "githubTagCommit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "CodeBeam.MudBlazor.Extensions.Code": {
+   "repository": "CodeBeamOrg/CodeBeam.MudBlazor.Extensions",
+   "versions": [
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "75ea2e789209ee9289f9d31c5deca71c7f92a5a7",
+     "githubTagCommit": "3e659d2c811f0829877be444ef0b0a3911b56b79",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.0.1",
+     "listed": true,
+     "commit": "87cae727a742c9954e4389e4f88b7bdff72a81b6",
+     "githubTagCommit": "07a60d9c75c68184fdd5ae788f9571a651842683",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.1.0",
+     "listed": true,
+     "commit": "6051e0e0500dbe047494a3e1ed2966a63fc55e70",
+     "githubTagCommit": "b750a06914b17bc479a4297cc214a7069cbcc033",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.1.1",
+     "listed": true,
+     "commit": "67d7c01b94ff1690a327faf85c966c16e0f3cc0f"
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "githubTagCommit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "CodeBeam.MudBlazor.Extensions.CsvMapper": {
+   "repository": "CodeBeamOrg/CodeBeam.MudBlazor.Extensions",
+   "versions": [
+    {
+     "version": "1.0.0",
+     "listed": true,
+     "commit": "686d702d216123b4892c14d12d2385a7981235e8"
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "87cae727a742c9954e4389e4f88b7bdff72a81b6",
+     "githubTagCommit": "3e659d2c811f0829877be444ef0b0a3911b56b79",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.1.0",
+     "listed": true,
+     "commit": "6051e0e0500dbe047494a3e1ed2966a63fc55e70",
+     "githubTagCommit": "b750a06914b17bc479a4297cc214a7069cbcc033",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.1.1",
+     "listed": true,
+     "commit": "67d7c01b94ff1690a327faf85c966c16e0f3cc0f"
+    },
+    {
+     "version": "9.1.2",
+     "listed": true,
+     "commit": "3a71ee9f01a9c9cc16602133ca10e90a28f40c19"
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "githubTagCommit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "CodeBeam.MudBlazor.Extensions.Qr": {
+   "repository": "CodeBeamOrg/CodeBeam.MudBlazor.Extensions",
+   "versions": [
+    {
+     "version": "1.0.0",
+     "listed": true,
+     "commit": "686d702d216123b4892c14d12d2385a7981235e8"
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "87cae727a742c9954e4389e4f88b7bdff72a81b6",
+     "githubTagCommit": "3e659d2c811f0829877be444ef0b0a3911b56b79",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "githubTagCommit": "f4a1863056e7bd78d45c16fb45ec0c37fd0ef8a2",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "MudX.MudBlazor.Extension": {
+   "repository": "MudXtra/MudX",
+   "versions": [
+    {
+     "version": "8.9.2",
+     "listed": false,
+     "commit": "0deca0f38862eaaf975e04428a03ddbe7cffeafb",
+     "githubTagCommit": "0deca0f38862eaaf975e04428a03ddbe7cffeafb",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.9.3",
+     "listed": true,
+     "commit": "d789e6e6fc29afa789670e44f715cda4f4602430",
+     "githubTagCommit": "d789e6e6fc29afa789670e44f715cda4f4602430",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.10.0",
+     "listed": true,
+     "commit": "8313e213c52411f1d5da4831ca8596bb8016fc66",
+     "githubTagCommit": "8313e213c52411f1d5da4831ca8596bb8016fc66",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.10.1",
+     "listed": true,
+     "commit": "20bf0568755c22f268fa6f118750a352bdc75fb7",
+     "githubTagCommit": "20bf0568755c22f268fa6f118750a352bdc75fb7",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.11.0",
+     "listed": true,
+     "commit": "a84d619a9ae2c17b8fdcb526f3d08b8b22713d7c",
+     "githubTagCommit": "a84d619a9ae2c17b8fdcb526f3d08b8b22713d7c",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.11.1",
+     "listed": true,
+     "commit": "9c57b02b63e11081d7b8c72bbfea1c60a15068ad",
+     "githubTagCommit": "9c57b02b63e11081d7b8c72bbfea1c60a15068ad",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.13.0",
+     "listed": true,
+     "commit": "931fe9039ac4204d4f5a53dcc9f52a7fb442c820",
+     "githubTagCommit": "931fe9039ac4204d4f5a53dcc9f52a7fb442c820",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.13.1",
+     "listed": true,
+     "commit": "f2247369d76c9c9230a46c8100963a6c68e86239",
+     "githubTagCommit": "f2247369d76c9c9230a46c8100963a6c68e86239",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.15.1",
+     "listed": true,
+     "commit": "20204268479a57b5de2fafb8c47fa11eb8e13532",
+     "githubTagCommit": "20204268479a57b5de2fafb8c47fa11eb8e13532",
+     "sameAsTag": true
+    },
+    {
+     "version": "8.15.2",
+     "listed": true,
+     "commit": "e659c6cc340b5d374dad2647a57108ff1ce7e455",
+     "githubTagCommit": "e659c6cc340b5d374dad2647a57108ff1ce7e455",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "91e88f1dd9cf6d8ee40e7649ceec253e0bc4fd5f",
+     "githubTagCommit": "91e88f1dd9cf6d8ee40e7649ceec253e0bc4fd5f",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.5.0",
+     "listed": true,
+     "commit": "10ff788a4295306620bff71aaa6355ab3ea35706",
+     "githubTagCommit": "10ff788a4295306620bff71aaa6355ab3ea35706",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.10.0",
+     "listed": true,
+     "commit": "a99ac5db59d0d94d583c75a1050b74d133cf629f",
+     "githubTagCommit": "a99ac5db59d0d94d583c75a1050b74d133cf629f",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.11.0",
+     "listed": true,
+     "commit": "292a53b234393104b182d1066ef56c736b5c5cfa",
+     "githubTagCommit": "292a53b234393104b182d1066ef56c736b5c5cfa",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.14.0",
+     "listed": true,
+     "commit": "a1f8224ea06aa818240648674cfd55f79edba58e",
+     "githubTagCommit": "a1f8224ea06aa818240648674cfd55f79edba58e",
+     "sameAsTag": true
+    },
+    {
+     "version": "9.14.1",
+     "listed": true,
+     "commit": "06e027edd078846b22649178a5913c987071072b",
+     "githubTagCommit": "06e027edd078846b22649178a5913c987071072b",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "Heron.MudCalendar": {
+   "repository": "danheron/Heron.MudCalendar",
+   "versions": [
+    {
+     "version": "3.0.0",
+     "listed": true,
+     "commit": "e2c50739fc45636585f6d10da0d57fe0f01aa40a",
+     "githubTagCommit": "e2c50739fc45636585f6d10da0d57fe0f01aa40a",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.1.0",
+     "listed": true,
+     "commit": "f0c9e8c6ae1efa24607449c9a04d7ad9e99a0cd7",
+     "githubTagCommit": "f0c9e8c6ae1efa24607449c9a04d7ad9e99a0cd7",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.2.0",
+     "listed": true,
+     "commit": "7f50dc1359aa51d8fc8dc64961d758944e97179b",
+     "githubTagCommit": "7f50dc1359aa51d8fc8dc64961d758944e97179b",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.3.0",
+     "listed": true,
+     "commit": "3610ced8a6cd4f2e8c6eedea949a78d1aee2af83",
+     "githubTagCommit": "3610ced8a6cd4f2e8c6eedea949a78d1aee2af83",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.4.0",
+     "listed": true,
+     "commit": "a9fb40ded6347bae0585bd8ef1b883dc116758dd",
+     "githubTagCommit": "a9fb40ded6347bae0585bd8ef1b883dc116758dd",
+     "sameAsTag": true
+    },
+    {
+     "version": "4.0.0",
+     "listed": true,
+     "commit": "ceae05c596a98e03b7075986ad323a32b5111793",
+     "githubTagCommit": "ceae05c596a98e03b7075986ad323a32b5111793",
+     "sameAsTag": true
+    },
+    {
+     "version": "4.0.1",
+     "listed": true,
+     "commit": "e450cdd05b11692e3b147cbc91b26547b086f0d3",
+     "githubTagCommit": "e450cdd05b11692e3b147cbc91b26547b086f0d3",
+     "sameAsTag": true
+    },
+    {
+     "version": "4.1.0",
+     "listed": true,
+     "commit": "437f22900d9239958c63ffd3e60c7586d6982735",
+     "githubTagCommit": "437f22900d9239958c63ffd3e60c7586d6982735",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "Extensions.MudBlazor.StaticInput": {
+   "repository": "0phois/MudBlazor.StaticInput",
+   "versions": [
+    {
+     "version": "3.0.0",
+     "listed": true,
+     "commit": "d2586f2acfadc262f02e1f4e584d6cf01e45d4e3",
+     "githubTagCommit": "d2586f2acfadc262f02e1f4e584d6cf01e45d4e3",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.0.1",
+     "listed": true,
+     "commit": "c551989f3d1c3bf3315b99eb402aba7b94d6b3b9",
+     "githubTagCommit": "c551989f3d1c3bf3315b99eb402aba7b94d6b3b9",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.1.0",
+     "listed": true,
+     "commit": "613f2b4cbb2d6f3e8cb05d5f5cd525c056f3cb03",
+     "githubTagCommit": "613f2b4cbb2d6f3e8cb05d5f5cd525c056f3cb03",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.2.0",
+     "listed": true,
+     "commit": "b41f22d187c7e1e0df9f65c89b792526e2cbe965",
+     "githubTagCommit": "b41f22d187c7e1e0df9f65c89b792526e2cbe965",
+     "sameAsTag": true
+    },
+    {
+     "version": "3.2.1",
+     "listed": true,
+     "commit": "cf4dead04f5aaabbdbd1c52ff2b173229e62363f",
+     "githubTagCommit": "cf4dead04f5aaabbdbd1c52ff2b173229e62363f",
+     "sameAsTag": true
+    },
+    {
+     "version": "4.0.0",
+     "listed": true,
+     "commit": "fcf8250c2b7bea639d0dedaa853fbf81c5548cdc",
+     "githubTagCommit": "fcf8250c2b7bea639d0dedaa853fbf81c5548cdc",
+     "sameAsTag": true
+    },
+    {
+     "version": "4.1.0",
+     "listed": true,
+     "commit": "b47cf3c37f0b7845a34857b7fb31899aa2d0a158",
+     "githubTagCommit": "b47cf3c37f0b7845a34857b7fb31899aa2d0a158",
+     "sameAsTag": true
+    },
+    {
+     "version": "4.2.0",
+     "listed": true,
+     "commit": "a9a80e510c18d0848944e22caac49995f683ad55",
+     "githubTagCommit": "a9a80e510c18d0848944e22caac49995f683ad55",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "CodeBeam.UltimateAuth.Client.Blazor": {
+   "repository": "CodeBeamOrg/UltimateAuth",
+   "versions": [
+    {
+     "version": "0.1.0",
+     "listed": true,
+     "commit": "b5044c8a3e30acb81a955349e15bbab4f71ded16",
+     "githubTagCommit": "b5044c8a3e30acb81a955349e15bbab4f71ded16",
+     "sameAsTag": true
+    },
+    {
+     "version": "0.1.1",
+     "listed": true,
+     "commit": "a9e7f5797000d883d8d367a98ac3b0d2be50ee7d",
+     "githubTagCommit": "a9e7f5797000d883d8d367a98ac3b0d2be50ee7d",
+     "sameAsTag": true
+    },
+    {
+     "version": "0.1.2",
+     "listed": true,
+     "commit": "d2bf94000f3b3f663c22cc997b156f63c709bc59",
+     "githubTagCommit": "d2bf94000f3b3f663c22cc997b156f63c709bc59",
+     "sameAsTag": true
+    },
+    {
+     "version": "0.1.3",
+     "listed": true,
+     "commit": "7b878a4e8e957e03533e45df3970a84831b4ff28",
+     "githubTagCommit": "7b878a4e8e957e03533e45df3970a84831b4ff28",
+     "sameAsTag": true
+    },
+    {
+     "version": "0.1.4",
+     "listed": true,
+     "commit": "40ed3f8e8f050a7f0725e3049f52036508c1ccf0",
+     "githubTagCommit": "40ed3f8e8f050a7f0725e3049f52036508c1ccf0",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "MudExRichTextEditor": {
+   "repository": "fgilde/MudExRichTextEditor",
+   "versions": [
+    {
+     "version": "8.0.0",
+     "listed": true,
+     "commit": "d3d5639c512479624156558e40ae964a558b2f29"
+    },
+    {
+     "version": "8.0.1",
+     "listed": true,
+     "commit": "54b0327066c886d4f7a33bb858db36c3357e6b07"
+    },
+    {
+     "version": "8.0.2",
+     "listed": true,
+     "commit": "bbd200b7bcbae21cd5ffd0c3101eefe8abd91d95"
+    },
+    {
+     "version": "8.0.3",
+     "listed": true,
+     "commit": "ed006f217272cdd51ca1a693466488f77b18216a"
+    },
+    {
+     "version": "8.5.2",
+     "listed": true,
+     "commit": "7b8c0a974c4c1ab808bb9a3553eb9756326fe8f3"
+    },
+    {
+     "version": "8.11.0",
+     "listed": true,
+     "commit": "b84a1ddb85c7c25c548565a542f613ef36c0b4af"
+    },
+    {
+     "version": "8.11.1",
+     "listed": true,
+     "commit": "5af9a642d7968d231ceb6d8de3c242765370ca1f"
+    },
+    {
+     "version": "8.12.0",
+     "listed": true,
+     "commit": "4c8067722c2c56e318658a4243368786eb316733"
+    },
+    {
+     "version": "8.13.0",
+     "listed": true,
+     "commit": "828da4f5a84c1f7c47e81a57725c6fcf22bc3e41"
+    },
+    {
+     "version": "8.14.0",
+     "listed": true,
+     "commit": "6aab5fd4d9eb381c143cdc3286cb58f4a1470b02"
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "9ef9da42d0920952fc2975d6bd8c3b6ec3883798"
+    },
+    {
+     "version": "9.4.0",
+     "listed": true,
+     "commit": "b0d9cba5f39111fbca28a7978f817fdfa88c8095"
+    },
+    {
+     "version": "9.5.0",
+     "listed": true,
+     "commit": "c1bc276f9e585ca19616767915779531b652e2e7"
+    },
+    {
+     "version": "9.5.1",
+     "listed": true,
+     "commit": "c0c4ea9154a5c39370a393cefe6b08c59be52323"
+    },
+    {
+     "version": "9.5.2",
+     "listed": true,
+     "commit": "ae8549a9f4aa1a0b291c213c972eb35bca543dbd"
+    },
+    {
+     "version": "9.5.3",
+     "listed": true,
+     "commit": "3c0bcff2364c54cc955fa74f5a4a4ef055e101b0"
+    },
+    {
+     "version": "9.5.4",
+     "listed": true,
+     "commit": "d23f2f3de4b93e80a781f6e0f62e4f759479bd99"
+    },
+    {
+     "version": "9.5.5",
+     "listed": true,
+     "commit": "d1311fe4ecbbe6cfa4e11f849250cfbdd9e924ec"
+    },
+    {
+     "version": "9.5.7",
+     "listed": true,
+     "commit": "0e0d4c514abd1b9faf28a3610240f21ed27eef1a"
+    }
+   ]
+  },
+  "Blazor.Lottie.Player": {
+   "repository": "MudXtra/LottiePlayer",
+   "versions": [
+    {
+     "version": "1.0.3",
+     "listed": false,
+     "commit": "4ceed3e7c718e0839976aebb14171c5cab9b3aa6"
+    },
+    {
+     "version": "1.0.4",
+     "listed": true,
+     "commit": "4ceed3e7c718e0839976aebb14171c5cab9b3aa6"
+    },
+    {
+     "version": "1.0.5",
+     "listed": true,
+     "commit": "12fd29e1bee43ba76cf07c7837729a8e0512329e"
+    },
+    {
+     "version": "1.0.6",
+     "listed": true,
+     "commit": "53dd95df5467135b7e60b13e81dd065beec008a6"
+    },
+    {
+     "version": "1.1.0",
+     "listed": true,
+     "commit": "1c7600e161666ca25864a1156fe688d8b50a130e",
+     "githubTagCommit": "1c7600e161666ca25864a1156fe688d8b50a130e",
+     "sameAsTag": true
+    },
+    {
+     "version": "1.2.0",
+     "listed": true,
+     "commit": "4299fbcce30f87936e3a372a5cda7e9b52197077",
+     "githubTagCommit": "4299fbcce30f87936e3a372a5cda7e9b52197077",
+     "sameAsTag": true
+    }
+   ]
+  },
+  "MudBlazor.Markdown": {
+   "repository": "MyNihongo/MudBlazor.Markdown",
+   "versions": [
+    {
+     "version": "8.0.0",
+     "listed": true,
+     "commit": "1ae908fedf64c13c0ef7f728cf22f1a73645d74e",
+     "githubTagCommit": "01cdbfdc460c73801be317913033182d4c5ff298",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.5.1",
+     "listed": true,
+     "commit": "bb36bc25713ea94b66f464fed8ed509426828597",
+     "githubTagCommit": "2d1e66d7d9935c194a750e9628d075c0501e24a0",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.5.1.1",
+     "listed": true,
+     "commit": "15f9e51251fa080685b64b45697492eb578c7bfb",
+     "githubTagCommit": "7e72c7392b45ff6d9456e33eca88a2232e0cbcfa",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.6.0",
+     "listed": true,
+     "commit": "fde4839654062345e94884b14a9b696c5bae6934",
+     "githubTagCommit": "c87f59d44f7c0fbafd1ad153928edc45efd183aa",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.7.0",
+     "listed": true,
+     "commit": "e7194a90c53818d4b383d4f06f148a009a026a26",
+     "githubTagCommit": "3aab1b3a8c38f8e51e9313d6fedd56a7994feed6",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.9.0",
+     "listed": true,
+     "commit": "c661b16000e6204a007312e176d5b47ea5c8da39",
+     "githubTagCommit": "7c4b79b559f6d4d25e12937a0775162571eecbd2",
+     "sameAsTag": false
+    },
+    {
+     "version": "8.11.0",
+     "listed": true,
+     "commit": "f09b9ae7333a24250383952bcd8c42c9d5ee6409",
+     "githubTagCommit": "fa75c895fa1d9c5dc015678fd226990ff4e22206",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.0.0",
+     "listed": true,
+     "commit": "30cf57d47042561ca822a18d4ce86a3623af3278",
+     "githubTagCommit": "7a0bce4523c0893baedc14997e504a1a57af4dcd",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.10.0",
+     "listed": true,
+     "commit": "b881d50dad0e8efb273dcb2f39d4e8e137ce21b4",
+     "githubTagCommit": "b45fab7724790573da978ded89280aecd49d3e93",
+     "sameAsTag": false
+    },
+    {
+     "version": "9.12.0",
+     "listed": true,
+     "commit": "6306510a22204d4494796fe695dfd6f89d92a411",
+     "githubTagCommit": "89e638334f32b0805a89b3ee2165ccf89dba82c5",
+     "sameAsTag": false
+    }
+   ]
+  }
+ }
+}

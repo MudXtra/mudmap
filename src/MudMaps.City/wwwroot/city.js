@@ -156,6 +156,7 @@ export function centre(svg) {
 const running = new WeakMap();
 
 export function start(svg) {
+  watchIdle();
   bindTips(svg);
   const layer = svg.querySelector('#traffic');
   if (!layer) return;
@@ -173,16 +174,15 @@ export function start(svg) {
   }
   const prior = running.get(svg);
   if (prior) { prior.dots = dots; return; }
-  const s = { dots };
+  const s = { dots, on: false, last: 0 };
   running.set(svg, s);
-  let last = performance.now();
   const frame = now => {
-    const dt = Math.min(50, now - last); last = now;
-    if (!svg.isConnected) return;
+    const dt = Math.min(50, now - s.last); s.last = now;
+    if (!svg.isConnected || still) { s.on = false; return; }
     const scale = Math.max(.25, 1.5 * box(svg)[2] / 1600);
-    const still = reduced();
+    const calm = reduced();
     for (const d of s.dots) {
-      if (!still) {
+      if (!calm) {
         d.pos += d.dir * d.speed * dt * .05;
         if (d.pos > d.t.len || d.pos < 0) { d.dir *= -1; d.pos = clamp(d.pos, 0, d.t.len); }
       }
@@ -191,7 +191,77 @@ export function start(svg) {
     }
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  s.run = () => {
+    if (s.on || !svg.isConnected) return;
+    s.on = true; s.last = performance.now();
+    requestAnimationFrame(frame);
+  };
+  loops.add(s.run);
+  if (!still) s.run();
+}
+
+// ---- Going still when nobody is there -------------------------------------------------------------------------
+// After more than ten minutes without a pointer, key, wheel or touch the map stops: the looping animations pause, the
+// traders stop asking for frames, and a modal dialog says so. Only the dialog's Resume button (or Escape, which closes
+// it) starts the map again; a pointer crossing the window, a wheel turn or a stray key no longer does. Because the
+// dialog is modal, the click, tap or key that resumes lands on the button and never on the map beneath, and the page
+// behind cannot be scrolled while it is shown. The dialog has no animation and its backdrop is a flat colour, so a
+// paused page draws nothing. The wait is one timer that is re-armed only when it fires, never a frame loop.
+const IDLE_MS = 10 * 60 * 1000;
+const loops = new Set();
+let still = false, lastInput = 0, pause = null;
+
+function watchIdle() {
+  if (pause) return;
+  pause = document.createElement('dialog');
+  pause.className = 'mm-pause';
+  pause.setAttribute('aria-labelledby', 'mm-pause-title');
+  pause.setAttribute('aria-describedby', 'mm-pause-text');
+  const head = document.createElement('h2');
+  head.id = 'mm-pause-title';
+  head.className = 'mm-pause-title';
+  head.textContent = 'The map is paused';
+  const body = document.createElement('p');
+  body.id = 'mm-pause-text';
+  body.className = 'mm-pause-text';
+  body.textContent = 'It stopped after ten minutes without use, to save power.';
+  const resume = document.createElement('button');
+  resume.type = 'button';
+  resume.className = 'mm-pause-resume';
+  resume.textContent = 'Resume';
+  pause.append(head, body, resume);
+  document.body.appendChild(pause);
+  resume.addEventListener('click', () => pause.close());
+  // Closing is resuming, whether by the button or by Escape, so the map is never paused without the dialog saying so.
+  pause.addEventListener('close', () => {
+    if (!still) return;
+    still = false;
+    lastInput = performance.now();
+    document.documentElement.classList.remove('mm-still', 'mm-still-bar');
+    for (const run of loops) run();
+    arm(IDLE_MS + 1);
+  });
+  lastInput = performance.now();
+  const seen = () => { if (!still) lastInput = performance.now(); };
+  for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) {
+    window.addEventListener(type, seen, { capture: true, passive: true });
+  }
+  const check = () => {
+    const left = IDLE_MS - (performance.now() - lastInput);
+    if (left >= 0) return arm(left + 1);
+    still = true;
+    // The page behind is held where it is (html.mm-still hides its overflow). A page that shows a scroll bar keeps the
+    // bar's room, so nothing behind the dialog shifts or changes size.
+    const root = document.documentElement;
+    if (innerWidth - root.clientWidth > 0) root.classList.add('mm-still-bar');
+    root.classList.add('mm-still');
+    if (!pause.isConnected) document.body.appendChild(pause);
+    if (!pause.open) pause.showModal();
+    resume.focus();
+  };
+  let timer = 0;
+  const arm = ms => { clearTimeout(timer); timer = setTimeout(check, ms); };
+  arm(IDLE_MS + 1);
 }
 
 function makeTrader(layer) {

@@ -1,7 +1,5 @@
 @* The hero's navigation: the MCP link and the app switch.
-   Colony and Islands lack the Phase 2 additions, so the switch is a plain Space | City button group. The app
-   you are on is shown selected; the other is a link to it. Colony and Islands still pass their own name and are still
-   reachable by direct URL, but neither button is selected there and nothing in the UI links to them. *@
+   The switch is a plain Space | City button group. The app you are on is shown selected; the other is a link to it. *@
 @inject NavigationManager Nav
 @inject UsageTracker Usage
 
@@ -32,7 +30,7 @@
 </MudStack>
 
 @code {
-    /// <summary>The app rendering the nav: space, city, colony or islands. Each app passes its own name.</summary>
+    /// <summary>The app rendering the nav: space or city. Each app passes its own name.</summary>
     [Parameter] public string Current { get; set; } = "space";
 
     /// <summary>The apps the switch offers, in order. The server's <c>AppPreference.Listed</c> must

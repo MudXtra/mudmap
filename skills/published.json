@@ -1,0 +1,29 @@
+{
+  "skills": [
+    {
+      "name": "mud-component-api",
+      "version": "1.0.1",
+      "description": "Checks MudBlazor and Mud-family component APIs before code is written, ported or reviewed.",
+      "size": 5448,
+      "sha256": "8a8da90e494b3b5ace31120e7b1b96dec93fefb7688e0ee64886ac04204ccd81"
+    },
+    {
+      "name": "mud-pr-review",
+      "version": "1.1.0",
+      "description": "When reviewing a pull request to a MudBlazor or Mud-family repository, read this skill and follow it. A display change needs before-and-after media in the pull request, every review checks AI_REVIEW.md, and every review ends with Merge: yes or Merge: no.",
+      "size": 48581,
+      "sha256": "ac81ef133e124ad109d391a0f34696546901483540ff5cc51c3dcfde422595f6",
+      "references": [
+        {"path": "references/AI_REVIEW.md", "size": 4402, "sha256": "0d9c2011da2520319f706e5567f880f68a767314b6d9ccceb30fc690b7609d0d"},
+        {"path": "references/MUD-FAMILY.md", "size": 1480, "sha256": "24b5cf02428008d636ee29623affb8abcd118c3d5745f861b5854991d70b3d2a"}
+      ]
+    },
+    {
+      "name": "mud-transform",
+      "version": "1.0.0",
+      "description": "Translates a design or a component library (shadcn/ui, MUI, Angular Material and others) to MudBlazor and its extensions. Use any design skill, then add this one.",
+      "size": 11992,
+      "sha256": "8d6555fedcb4bb5d5981dae5c85ee5e0640f5d503566624ccf02151501f3d142"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.AspNetCore.Http.Connections.Client": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "CQNerrpjshQsGsa+rbmyHx9+X2DdSz5IiMEpm+tkhlY34rjFx8wklo/ebge4R2QxBjPHfjU1kyXUhGtK9xAvug=="
+      },
+      "Microsoft.AspNetCore.SignalR.Client": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "YQatgzHpo7GpaGcRSL3uSLJahf09qVuYN3JZ+GuTWLcDxiqjeObM6Z9WH2qqSdr8qGS1ryEr8GsjA9AzSjtXxQ==",
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Connections.Client": "10.0.16",
+          "Microsoft.AspNetCore.SignalR.Client.Core": "10.0.16"
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Client.Core": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "t+dgIoG0gDEIvS3ifJ+RkS2Vj2fIDBcyjjtvy38f6IQF1G9wH1MJOAAy8TqQPbqAZNFNzGT1Ki7p2a0ZlZS54g=="
+      },
+      "MudBlazor": {
+        "type": "Transitive",
+        "resolved": "9.11.0",
+        "contentHash": "hboxF5cQuMYjB0w6+tScmNt0ACuoCu35TGPsCmCq8OeQgvtPtzQ1s9auAOrINj/J6I/ZyBB1rmUzrcMKj14RFA=="
+      },
+      "MudX.MudBlazor.Extension": {
+        "type": "Transitive",
+        "resolved": "9.10.0",
+        "contentHash": "WZbL+f56ZAr4Tbos+k5+rI4s/OlGHBELZ7u4t2KkiqboW1m/fIFZnbJ6YrVilPKa2/WJWHld3OJ4vs/Yo3xecA==",
+        "dependencies": {
+          "MudBlazor": "9.10.0"
+        }
+      },
+      "mudmaps.agenttext": {
+        "type": "Project",
+        "dependencies": {
+          "MudMaps.Shared": "[1.0.0, )"
+        }
+      },
+      "mudmaps.shared": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.AspNetCore.SignalR.Client": "[10.0.16, )",
+          "MudBlazor": "[9.11.0, )",
+          "MudX.MudBlazor.Extension": "[9.10.0, )"
+        }
+      },
+      "mudmaps.tables": {
+        "type": "Project"
+      }
+    },
+    "net10.0/linux-x64": {}
+  }
+}

@@ -1,14 +1,9 @@
 @page "/connect"
-@inject NavigationManager Nav
+@page "/connect/{Tab}"
 
-<PageTitle>Connect via MCP · The Mud system</PageTitle>
+@* The Connect page and its tabs live in MudMaps.Shared (ConnectPage); this shell gives the app's title and way back. *@
+<ConnectPage Tab="@Tab" AppTitle="The Mud system" BackLabel="Back to the star systems" />
 
-<MudContainer MaxWidth="MaxWidth.False" Gutters="false" Class="mm-wrap">
-    <MudStack Spacing="6">
-        <div>
-            <MudText Typo="Typo.h4" Class="mm-title">Connect via MCP</MudText>
-            <MudButton Href="@Nav.BaseUri" Variant="Variant.Text" Size="Size.Small">Back to the star systems</MudButton>
-        </div>
-        <McpConnect />
-    </MudStack>
-</MudContainer>
+@code {
+    [Parameter] public string? Tab { get; set; }
+}

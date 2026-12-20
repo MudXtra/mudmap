@@ -31,6 +31,31 @@ public class ScrubberTests
         Assert.Contains("src=src/", text);
     }
 
+    /// <summary>security review M-4: built with the mapped list, the scrubber takes the host path off a graph-tool answer and a
+    /// pull-request-tool answer under MyNihongo/MudBlazor.Markdown's clone, and labels its own graph by owner/repo.</summary>
+    [Fact]
+    public void Markdown_paths_are_scrubbed_with_the_mapped_list()
+    {
+        const string root = "/mnt/mudmaps/InternalRepos";
+        var repos = new MapsOptions().Repos.Select(r => r.FullName).ToList();
+        Assert.Contains("MyNihongo/MudBlazor.Markdown", repos);
+        var scrub = new OutputScrubber(root, root + "/_merged/mud/graph.json", repos, null);
+        var graph = JsonNode.Parse("""
+            {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Graph: ROOT/MyNihongo/MudBlazor.Markdown/graphify-out/graph.json (1483 nodes)\nNODE MudMarkdown [src=ROOT/MyNihongo/MudBlazor.Markdown/src/MudBlazor.Markdown/MudMarkdown.cs]"}]}}
+            """.Replace("ROOT", root, StringComparison.Ordinal))!;
+        Assert.True(scrub.Scrub(graph));
+        var text = graph["result"]!["content"]![0]!["text"]!.GetValue<string>();
+        Assert.StartsWith("Graph: MyNihongo/MudBlazor.Markdown (1483 nodes)", text, StringComparison.Ordinal);
+        Assert.Contains("src=MyNihongo/MudBlazor.Markdown/src/MudBlazor.Markdown/MudMarkdown.cs", text, StringComparison.Ordinal);
+        Assert.DoesNotMatch(Leak, graph.ToJsonString());
+        var pr = JsonNode.Parse("""
+            {"repo":"MyNihongo/MudBlazor.Markdown","prs":[{"number":1,"title":"x","files":["ROOT/MyNihongo/MudBlazor.Markdown/src/a.cs","/data/InternalRepos/MyNihongo/MudBlazor.Markdown/src/b.cs"]}]}
+            """.Replace("ROOT", root, StringComparison.Ordinal))!;
+        Assert.True(scrub.Scrub(pr));
+        Assert.DoesNotMatch(Leak, pr.ToJsonString());
+        Assert.Contains("MyNihongo/MudBlazor.Markdown/src/a.cs", pr.ToJsonString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Every_string_is_scrubbed_including_error_message_and_data()
     {

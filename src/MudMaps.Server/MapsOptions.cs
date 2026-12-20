@@ -31,7 +31,7 @@ public sealed class MapsOptions
         new("CodeBeamOrg/UltimateAuth", "UltimateAuth", 6),
         new("fgilde/MudExRichTextEditor", "MudEx RichTextEditor", 4),
         new("MudXtra/MudXThemeCreator", "ThemeCreator", 4),
-        new("MudXtra/MudXtra.CodeAnalysis", "CodeAnalysis", 3),
+        new("MyNihongo/MudBlazor.Markdown", "Markdown", 3),
         new("MudXtra/LottiePlayer", "LottiePlayer", 3),
         new("MudBlazor/MudBlazor.Icons", "Icons", 2),
     ];

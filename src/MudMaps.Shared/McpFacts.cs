@@ -11,7 +11,6 @@ public static class McpFacts
     public static readonly IReadOnlyList<string> Endpoints =
     [
         "https://mudmap.coderproject.org/mcp",
-        "https://mudmap.arctechonline.tech/mcp",
     ];
 
     public const string PrimaryEndpoint = "https://mudmap.coderproject.org/mcp";
@@ -31,10 +30,30 @@ public static class McpFacts
         "This server holds the address in memory only for counting, never shows or saves it, and never uses it to decide access. " +
         "Its own log holds only a short keyed hash of the address, which cannot be turned back into the address and changes when the server restarts.";
 
+    /// <summary>The public tools, sorted. The page reads the live list from <c>api/v1/tools</c> and shows this one only
+    /// when the service does not answer; a test keeps it equal to the server's public catalog.</summary>
     public static readonly IReadOnlyList<string> Tools =
     [
-        "get_community", "get_neighbors", "get_node", "get_pr_impact", "god_nodes",
-        "graph_stats", "list_prs", "query_graph", "shortest_path", "triage_prs",
+        "component_api", "find_bases", "find_derived", "find_symbol", "find_usages",
+        "get_neighbors", "get_node", "get_pr_impact", "list_components", "list_prs", "query_graph", "triage_prs",
+    ];
+
+    /// <summary>One line on each public tool, our own words, for the agent text. A test keeps the names equal to
+    /// <see cref="Tools"/> and to the server's public catalog.</summary>
+    public static readonly IReadOnlyList<(string Name, string Summary)> ToolSummaries =
+    [
+        ("component_api", "the API of one Blazor component: parameters with type and default, event callbacks, enum values and public methods; member returns one of them in full."),
+        ("find_bases", "base classes of one type, in order, from the source index of the clones."),
+        ("find_derived", "types that directly extend or implement one type, from the source index of the clones."),
+        ("find_symbol", "where one type or member is declared, from the source index of the clones."),
+        ("find_usages", "tracked files where a name stands as a whole word, from the source index of the clones."),
+        ("get_neighbors", "the nodes directly connected to one node of the code graph, with how they are connected."),
+        ("get_node", "one node of the code graph, by label or id, in full."),
+        ("get_pr_impact", "what one open pull request changes: its files and the parts of the code graph they touch."),
+        ("list_components", "the Blazor components of the repositories the component tools cover, or one line per such repository with its release and component count."),
+        ("list_prs", "the open pull requests of a repository, with CI state, review state and graph impact."),
+        ("query_graph", "a search of the code graph for a question, answered with the matching nodes and edges."),
+        ("triage_prs", "the open pull requests that can be acted on now, with their graph impact."),
     ];
 
     /// <summary>The repositories the published map covers.</summary>
@@ -43,9 +62,16 @@ public static class McpFacts
         "0phois/MudBlazor.StaticInput", "CodeBeamOrg/CodeBeam.MudBlazor.Extensions", "CodeBeamOrg/UltimateAuth",
         "MudBlazor/MudBlazor", "MudBlazor/MudBlazor.Icons", "MudBlazor/Templates", "MudBlazor/ThemeManager",
         "MudBlazor/TryMudBlazor", "MudXtra/LottiePlayer", "MudXtra/MudX", "MudXtra/MudXThemeCreator",
-        "MudXtra/MudXtra.CodeAnalysis", "danheron/Heron.MudCalendar", "fgilde/MudBlazor.Extensions",
+        "MyNihongo/MudBlazor.Markdown", "danheron/Heron.MudCalendar", "fgilde/MudBlazor.Extensions",
         "fgilde/MudExRichTextEditor",
     ];
+
+    /// <summary>
+    /// How many component libraries the component tools cover besides MudBlazor itself, for the Connect page: the
+    /// server's manifest Library entries other than MudBlazor core. The page cannot read the server's manifest, so a
+    /// server test keeps this equal to it.
+    /// </summary>
+    public const int RelatedComponentLibraries = 9;
 
     /// <summary>The published limits as label, value and the setting they come from.</summary>
     public static readonly IReadOnlyList<(string Label, string Value, string Source)> Limits =

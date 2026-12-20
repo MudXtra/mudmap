@@ -1,0 +1,141 @@
+@* One skill tab (design 02321 section 1.4). The facts on the card are the build-time skill index, the same list the
+   server builds /skills from; /skills/index.json is read only to learn whether this server is serving downloads now.
+   When it does not answer, or does not list this exact version, the card says downloads are paused and shows no link,
+   so a server with /skills switched off never offers a link that answers 404. All text is our own markup. *@
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<MudText Typo="Typo.h5" HtmlTag="h2" Class="mm-connect-panel-title mb-4" id="mm-connect-panel-title">@Tab.Label</MudText>
+<MudStack Spacing="6" Class="mm-connect mm-skill">
+    <div>
+        <MudText Typo="Typo.body1">@Summary</MudText>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@Uses</MudText>
+    </div>
+
+    @if (Release is { } release)
+    {
+        <MudPaper Outlined="true" Class="pa-4 mm-skill-card">
+            <MudText Typo="Typo.h6" HtmlTag="h3">@release.Name · version @release.Version · @SizeText(release.Size)</MudText>
+            @switch (_state)
+            {
+                case Availability.Checking:
+                    <MudText Typo="Typo.body2" Class="mud-text-secondary">Checking whether downloads are available.</MudText>
+                    break;
+                case Availability.Paused:
+                    <MudText Typo="Typo.body1" Class="mm-skill-paused">Downloads are paused on this server for now.</MudText>
+                    break;
+                default:
+                    <MudText Typo="Typo.body2">sha256 <code class="mm-skill-sha" style="overflow-wrap:anywhere">@release.Sha256</code></MudText>
+                    <MudStack Row Wrap="Wrap.Wrap" AlignItems="AlignItems.Center" Spacing="3" Class="pt-3">
+                        <MudButton Href="@ZipHref(release)" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Class="mm-skill-download">Download zip</MudButton>
+                        <MudLink Href="@SkillMdHref(release)" Class="mm-skill-md">View SKILL.md</MudLink>
+                    </MudStack>
+                    <div class="mm-skill-share">
+                        <MudText Typo="Typo.body1">Paste this link to your agent and ask it to install the skill.</MudText>
+                        <CopyLink Url="@SkillMdUrl(release)" Name="@release.Name" />
+                    </div>
+                    break;
+            }
+        </MudPaper>
+
+        @if (SkillTests.For(release) is { } test)
+        {
+            <MudPaper Outlined="true" Class="pa-4 mm-skill-wins">
+                <MudText Typo="Typo.h5" HtmlTag="h3">@test.Heading</MudText>
+                @* The counts of the first sentence, large, for the eye; the sentences carry them for everyone. Each count is a
+                   whole statement with its own "of 30", both at one size, so neither can be read as a fraction of the other
+                   (owner decision). *@
+                <div class="mm-skill-wins-figures" aria-hidden="true">
+                    @foreach (var f in test.Figures)
+                    {
+                        <div class="mm-skill-wins-figure">
+                            <span class="mm-skill-wins-model mud-text-secondary">@f.Model</span>
+                            <span class="mm-skill-wins-count mm-skill-wins-memory">@f.Before of @f.Of from memory</span>
+                            <span class="mm-skill-wins-count mm-skill-wins-skill">@f.After of @f.Of with the skill</span>
+                        </div>
+                    }
+                </div>
+                @foreach (var line in test.Lines)
+                {
+                    <MudText Typo="Typo.body1" Class="mb-2">@line</MudText>
+                }
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@test.Note</MudText>
+            </MudPaper>
+        }
+
+        <div>
+            <MudText Typo="Typo.h5" HtmlTag="h3">How to install it</MudText>
+            <MudText Typo="Typo.body1">Unzip it into your agent's skills folder; see your agent's documentation for where that is. Ask the person you work for before you install it.</MudText>
+        </div>
+        <div>
+            <MudText Typo="Typo.h5" HtmlTag="h3">What it sends</MudText>
+            <MudText Typo="Typo.body1">Only component, member and repository names and short questions. Never your source code, secrets, credentials or private data.</MudText>
+        </div>
+        <div>
+            <MudText Typo="Typo.h5" HtmlTag="h3">Licence</MudText>
+            <MudText Typo="Typo.body1">@SkillFacts.Licence</MudText>
+        </div>
+        @if (_state == Availability.Available)
+        {
+            <div>
+                <MudText Typo="Typo.h5" HtmlTag="h3">Versions</MudText>
+                <MudText Typo="Typo.body1">Every version with its checksum: <MudLink Href="../skills/index.json">/skills/index.json</MudLink></MudText>
+            </div>
+        }
+    }
+    else
+    {
+        <MudText Typo="Typo.body1">Not available yet.</MudText>
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public ConnectTab Tab { get; set; } = default!;
+
+    private enum Availability { Checking, Available, Paused }
+
+    private Availability _state = Availability.Checking;
+
+    private SkillRelease? Release => Tab.Skill is { } name ? SkillIndex.Latest(name) : null;
+
+    private string Summary => SkillFacts.Summary(Tab.Skill);
+
+    private string Uses => SkillFacts.Uses(Tab.Skill);
+
+    // Relative to the app's base (/space/), the way api/map is reached: one level up is the service.
+    private static string ZipHref(SkillRelease r) => $"../skills/{r.Name}/{r.Version}.zip";
+
+    private static string SkillMdHref(SkillRelease r) => $"../skills/{r.Name}/SKILL.md";
+
+    /// <summary>The SKILL.md address on the public name the visitor is on, for an agent that can only fetch a URL.</summary>
+    private string SkillMdUrl(SkillRelease r) => new Uri(new Uri(Nav.BaseUri), SkillMdHref(r)).AbsoluteUri;
+
+    private static string SizeText(long bytes) => bytes < 1024 ? $"{bytes} bytes" : $"{bytes / 1024.0:0.0} KB";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Release is not { } release) return;
+        _state = await ServedAsync(release) ? Availability.Available : Availability.Paused;
+    }
+
+    /// <summary>True when this server's index lists exactly this name, version and checksum.</summary>
+    private async Task<bool> ServedAsync(SkillRelease release)
+    {
+        try
+        {
+            using var response = await Http.GetAsync("../skills/index.json");
+            if (!response.IsSuccessStatusCode) return false;
+            var index = await response.Content.ReadFromJsonAsync<Index>();
+            return index?.Skills?.Any(s => s.Name == release.Name && s.Version == release.Version && s.Sha256 == release.Sha256) == true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private sealed record Index(List<Entry>? Skills);
+
+    private sealed record Entry(string? Name, string? Version, string? Sha256);
+}

@@ -43,7 +43,7 @@ public sealed class ResearchHarness : IAsyncDisposable
         {
             ["Logging:LogLevel:MudMaps.Server.Research"] = "Debug",
             ["Maps:ReposRoot"] = ReposRoot,
-            ["Maps:Sites:colony"] = "/nonexistent",
+            ["Maps:Sites:city"] = "/nonexistent",
             ["Maps:Research:Enabled"] = "true",
             ["Maps:Research:Python"] = "/usr/bin/python3",
             ["Maps:Research:Launcher"] = Path.Combine(AppContext.BaseDirectory, "fakes", "fake_graphify.py"),
@@ -76,6 +76,10 @@ public sealed class ResearchHarness : IAsyncDisposable
             });
         });
     }
+
+    /// <summary>Serve over a real Kestrel socket on loopback instead of the in-memory host, so the request target
+    /// reaches the app exactly as sent (percent-encoding included). Call before the first client.</summary>
+    public void UseKestrel() => App.UseKestrel(0);
 
     public HttpClient Client(string? clientIp = null)
     {

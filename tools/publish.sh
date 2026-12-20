@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish the four map apps and the service.
+# Publish the two map apps and the service.
 #   $MUDMAPS_OUT/<project>/wwwroot   standalone copy of each app, served at "/"
 #   $MUDMAPS_OUT/site/<segment>      served by MudMaps.Server under $MUDMAPS_PATH_BASE/<segment>/
 #   $MUDMAPS_OUT/server              the service itself
@@ -9,13 +9,22 @@ export DOTNET_ROOT=${DOTNET_ROOT:-$HOME/.dotnet} DOTNET_NOLOGO=1 DOTNET_CLI_TELE
 export PATH=$DOTNET_ROOT:$PATH
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-out=${MUDMAPS_OUT:-$repo/artifacts}
+out=$(realpath -m "${MUDMAPS_OUT:-$repo/artifacts}")
+# Every dotnet below runs from the repository, so the logged executable and SDK are the ones the publishes use (security
+# review of 801dc4b). There is no repository global.json (it would override the build entry's scratch one); an SDK outside
+# the band of deploy/build-toolchain.txt fails here instead of publishing.
+cd "$repo"
+sdk=$(dotnet --version)
+echo "dotnet: $(command -v dotnet) $sdk"
+want=$(sed -n 's/^sdk-version=//p' deploy/build-toolchain.txt)
+band() { echo "${1%.*}.$(( 10#${1##*.} / 100 ))"; }
+[[ -n "$want" && "$(band "$sdk")" == "$(band "$want")" ]] || { echo "publish.sh: sdk $sdk is outside the band of $want (deploy/build-toolchain.txt)" >&2; exit 1; }
 base=${MUDMAPS_PATH_BASE:-}
 base=${base%/}
 if [[ -n "$base" && ! "$base" =~ ^/[a-z0-9/-]+$ ]]; then echo "MUDMAPS_PATH_BASE must look like /mudmap" >&2; exit 1; fi
 
 # project:segment. The Stars app is served as "space".
-for pair in colony:colony city:city islands:islands stars:space; do
+for pair in city:city stars:space; do
   app=${pair%%:*} segment=${pair##*:}
   project="$repo/src/MudMaps.${app^}"
   dotnet publish "$project" -c Release -o "$out/$app" -nologo -v q

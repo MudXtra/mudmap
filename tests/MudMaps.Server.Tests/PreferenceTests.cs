@@ -15,10 +15,10 @@ public class PreferenceTests
     [InlineData("city", "city")]
     [InlineData("City", null)] // the app list is matched exactly; a renamed site's stale value is dropped, not followed
     [InlineData("notanapp", null)]
-    [InlineData("colony", null)] // served by direct URL, but no longer offered
+    [InlineData("colony", null)] // a retired app, still in some visitors' cookies
     [InlineData("islands", null)]
     public void Only_a_real_app_name_counts_as_a_saved_choice(string? value, string? expected)
-        => Assert.Equal(expected, AppPreference.Read(value, AppPreference.Offered(["colony", "city", "islands", "space"])));
+        => Assert.Equal(expected, AppPreference.Read(value, AppPreference.Offered(["city", "space"])));
 
     [Fact]
     public void The_server_offers_the_same_apps_as_the_switch()
@@ -29,14 +29,14 @@ public class PreferenceTests
     [Fact]
     public void Only_offered_apps_this_deployment_serves_are_offered()
     {
-        Assert.Equal(["space", "city"], AppPreference.Offered(["colony", "city", "islands", "space"]));
-        Assert.Equal(["city"], AppPreference.Offered(["colony", "city"]));
+        Assert.Equal(["space", "city"], AppPreference.Offered(["city", "space"]));
+        Assert.Equal(["city"], AppPreference.Offered(["city", "notlisted"]));
     }
 
     [Theory]
     [InlineData("colony")]
     [InlineData("islands")]
-    public async Task A_saved_colony_or_islands_shows_the_chooser_instead_of_redirecting(string saved)
+    public async Task A_saved_colony_or_islands_shows_the_chooser_and_the_next_pick_is_saved(string saved)
     {
         var client = App().CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         client.DefaultRequestHeaders.Add("Cookie", $"mm-app={saved}");
@@ -45,6 +45,12 @@ public class PreferenceTests
 
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("text/html", response.Content.Headers.ContentType?.ToString());
+        Assert.Contains("<a href=\"city/\">", await response.Content.ReadAsStringAsync());
+
+        // Picking City from it replaces the stale value.
+        var pick = await client.GetAsync("/city/");
+        var cookie = Assert.Single(pick.Headers.TryGetValues("Set-Cookie", out var values) ? values : []);
+        Assert.StartsWith("mm-app=city", cookie);
     }
 
     [Fact]
@@ -59,13 +65,49 @@ public class PreferenceTests
     }
 
     [Theory]
+    [InlineData("/colony")]
     [InlineData("/colony/")]
+    [InlineData("/colony/index.html")]
+    [InlineData("/colony/connect")]
+    [InlineData("/colony/_framework/dotnet.native.wasm?x=1")]
+    [InlineData("/islands")]
     [InlineData("/islands/")]
-    public async Task A_direct_visit_to_colony_or_islands_leaves_a_saved_choice_alone(string path)
+    [InlineData("/islands/css/app.css")]
+    [InlineData("/islands?next=https://evil.example/")]
+    [InlineData("/colony//evil.example/")]
+    public async Task An_old_colony_or_islands_address_goes_to_the_chooser_at_a_fixed_address(string path)
     {
-        var response = await App().CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false })
-            .GetAsync(path);
-        Assert.False(response.Headers.Contains("Set-Cookie"));
+        var client = App().CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        client.DefaultRequestHeaders.Add("Cookie", "mm-app=space");
+
+        var response = await client.GetAsync(path);
+
+        Assert.Equal(System.Net.HttpStatusCode.Found, response.StatusCode);
+        Assert.Equal("/apps", response.Headers.Location?.OriginalString); // nothing from the request, not even the query
+        Assert.False(response.Headers.Contains("Set-Cookie")); // a saved Space is left alone
+        var chooser = await client.GetAsync("/apps");
+        Assert.Equal(System.Net.HttpStatusCode.OK, chooser.StatusCode);
+        Assert.Contains("<h1>Mud Maps</h1>", await chooser.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("/mudmap/colony", "/mudmap/apps")]
+    [InlineData("/mudmap/islands/deeper/page", "/mudmap/apps")]
+    public async Task Under_a_path_base_the_chooser_address_is_the_configured_base(string path, string target)
+    {
+        var app = App().WithWebHostBuilder(b => b.UseSetting("Maps:PathBase", "/mudmap"));
+        var response = await app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync(path);
+        Assert.Equal(System.Net.HttpStatusCode.Found, response.StatusCode);
+        Assert.Equal(target, response.Headers.Location?.OriginalString);
+    }
+
+    [Theory]
+    [InlineData("/colonyx/")] // only the exact segment is retired
+    [InlineData("/city/colony")]
+    public async Task Only_the_retired_segments_redirect(string path)
+    {
+        var response = await App().CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync(path);
+        Assert.NotEqual(System.Net.HttpStatusCode.Found, response.StatusCode);
     }
 
     [Fact]

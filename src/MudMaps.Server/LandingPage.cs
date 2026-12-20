@@ -8,9 +8,7 @@ public static class LandingPage
 {
     private static readonly Dictionary<string, (string Title, string Line)> Known = new()
     {
-        ["colony"] = ("The Mud Colony", "An ant farm of code; ants walk where this month's pull requests went."),
         ["city"] = ("Where Mud runs hot", "Every Mud repo as one city, lit by pull requests."),
-        ["islands"] = ("The Mud Archipelago", "A printed sea chart; red flags mark pull requests."),
         ["space"] = ("The Mud system", "A star for every repo, its code in orbit; moons are pull requests."),
     };
 

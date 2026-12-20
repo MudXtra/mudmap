@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The agent text, the skill packages and the shared scanner (design 02321 sections 4 and 5; security review R4a-4).
+       This project references MudMaps.Shared and nothing else: no package, and no project that holds the component
+       tables, the GitHub client or the PR tools, so the compiler keeps third-party text out of what it builds. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- The locked restore of the build entry runs with -r linux-x64 for the server; the lock file carries that runtime. -->
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MudMaps.Shared\MudMaps.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- The committed goldens, served byte for byte, and the frozen skill sources the zips are built from. -->
+  <ItemGroup>
+    <EmbeddedResource Include="agent-text\*.txt" LogicalName="agent-text/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\skills\**\*" Exclude="..\..\skills\published.json" LogicalName="skills/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MudMaps.Shared.Tests" />
+    <InternalsVisibleTo Include="MudMaps.Server.Tests" />
+  </ItemGroup>
+
+  <!-- F6: the embed above is the one read of a skill source, and MSBuild follows links when it embeds. Refuse a skills
+       tree with a link or a non-regular file before anything is embedded (tools/skills/check-sources.sh). Linux and macOS
+       builds; the server and its image are built on Linux. -->
+  <Target Name="CheckSkillSources" BeforeTargets="PrepareForBuild" Condition="'$(OS)' != 'Windows_NT'">
+    <Exec Command="sh &quot;$(MSBuildThisFileDirectory)../../tools/skills/check-sources.sh&quot; &quot;$(MSBuildThisFileDirectory)../../skills&quot;" />
+  </Target>
+
+</Project>

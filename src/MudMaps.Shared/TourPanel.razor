@@ -1,0 +1,21 @@
+@* The Tour tab (design 02321 section 6): our own thumbnail inside a plain link to the video. Nothing is loaded from
+   YouTube or Google until a person clicks; the CSP is unchanged because a link is a navigation, not a request. *@
+
+<MudText Typo="Typo.h5" HtmlTag="h2" Class="mm-connect-panel-title mb-4" id="mm-connect-panel-title">Tour</MudText>
+<MudStack Spacing="4" Class="mm-connect mm-tour">
+    <div>
+        <MudText Typo="Typo.h5" HtmlTag="h3">@Video.Title</MudText>
+        <MudText Typo="Typo.body1">A walk through the map pages: the star systems, the world map and the research drawer. Length @Video.Length.</MudText>
+    </div>
+    <div>
+        <a href="@Video.Url" target="_blank" rel="noopener noreferrer" class="mm-tour-link">
+            <img src="@Video.Thumbnail" alt="@($"{Video.Title}, a video on YouTube")" width="640" height="360" style="max-width:100%;height:auto" />
+            <MudText Typo="Typo.body1">Watch the tour on YouTube (opens youtube.com)</MudText>
+        </a>
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">The video is hosted on YouTube; YouTube's own privacy terms apply there.</MudText>
+    </div>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public TourVideo Video { get; set; } = default!;
+}

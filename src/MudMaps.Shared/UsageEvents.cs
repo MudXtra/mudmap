@@ -15,8 +15,13 @@ public static class UsageEvents
     /// <summary>A pick in the hero's app switch.</summary>
     public static string Nav(string segment) => "nav_" + segment;
 
+    /// <summary>A switch to one Connect tab. The list comes from the full tab registry, so it is closed and does not
+    /// depend on which tabs are present.</summary>
+    public static string ConnectTab(string slug) => "connect_tab_" + slug;
+
     /// <summary>Every event an app can send.</summary>
-    public static IReadOnlyList<string> Names { get; } = [McpChip, .. MapNav.All.Select(Nav)];
+    public static IReadOnlyList<string> Names { get; } =
+        [McpChip, .. MapNav.All.Select(Nav), .. ConnectTabs.All.Select(t => ConnectTab(t.Slug))];
 }
 
 /// <summary>Sends a <see cref="UsageEvents"/> name to <c>api/track</c>, fire-and-forget. Counting is best effort: a

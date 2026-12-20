@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MudMaps.Shared\MudMaps.Shared.csproj" />
+    <!-- The agent text's golden tests live with Shared: this project references nothing that holds third-party text. -->
+    <ProjectReference Include="..\..\src\MudMaps.AgentText\MudMaps.AgentText.csproj" />
   </ItemGroup>
 
 </Project>

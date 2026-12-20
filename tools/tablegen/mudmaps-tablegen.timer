@@ -1,0 +1,12 @@
+# The nightly start of mudmaps-tablegen.service (, security review U-7): 03:30 America/Chicago, off-peak,
+# outside the 01:00 to 02:59 DST hours, and ended by 03:55 by the unit's 25-minute cap (U-2). A missed night runs at boot.
+[Unit]
+Description=Mud Maps component tables, nightly
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Chicago
+Persistent=true
+Unit=mudmaps-tablegen.service
+
+[Install]
+WantedBy=timers.target

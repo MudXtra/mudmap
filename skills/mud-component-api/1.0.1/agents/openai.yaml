@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mud Component API"
+  short_description: "Check Mud component APIs before writing or reviewing code"
+  default_prompt: "Use $mud-component-api to check the Mud component APIs this code uses."

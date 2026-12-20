@@ -111,6 +111,21 @@ svg .ride-step { fill: #f6e7c8; }
 .mm-tip[hidden] { display: none; }
 .mm-tip-title { font-weight: 600; }
 .mm-tip-sub { color: #e6e6e6; font-size: .8125rem; }
+/* Idle: after ten minutes without input the map holds still and a modal dialog says why (city.js). No animation and a
+   flat backdrop, so a paused page draws nothing. */
+html.mm-still .mm-stage svg, html.mm-still .mm-stage svg * { animation-play-state: paused !important; }
+html.mm-still { overflow: hidden; }
+html.mm-still-bar { scrollbar-gutter: stable; }
+.mm-pause { width: min(420px, calc(100% - 32px)); box-sizing: border-box; margin: auto; padding: 18px 20px 16px; color: var(--ink);
+  background: var(--paper-2); border: 1px solid var(--heat-4); border-radius: 6px; box-shadow: 0 10px 30px rgb(0 0 0 / .6);
+  font-family: Geist, ui-sans-serif, sans-serif; font-size: .9375rem; line-height: 1.45; }
+.mm-pause::backdrop { background: rgb(11 6 5 / .55); }
+.mm-pause-title { margin: 0 0 4px; font-family: Boska, Georgia, serif; font-size: 1.25rem; font-weight: 500; line-height: 1.3; color: #fff8ec; }
+.mm-pause-text { margin: 0 0 16px; }
+.mm-pause-resume { display: block; margin-left: auto; min-width: 96px; min-height: 40px; padding: 8px 18px; border: 0; border-radius: 4px;
+  background: var(--heat-4); color: #0b0605; font: 600 .9375rem/1.2 Geist, ui-sans-serif, sans-serif; cursor: pointer; }
+.mm-pause-resume:hover { background: var(--heat-5); }
+.mm-pause-resume:focus-visible { outline: 2px solid var(--heat-6); outline-offset: 3px; }
 @media (max-width: 640px) {
   .city-pan { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .city-pan > svg { min-width: 960px; }

@@ -103,7 +103,7 @@ public sealed class MapDataService(HttpClient http) : IAsyncDisposable
     }
 
     /// <summary>
-    /// The service sits one level above each app ("/mudmap/colony/" -> "/mudmap/api/map"), so the same build
+    /// The service sits one level above each app ("/mudmap/city/" -> "/mudmap/api/map"), so the same build
     /// works at the site root or under any path base.
     /// </summary>
     private Uri ServiceUri(string path) => new(http.BaseAddress!, "../" + path);

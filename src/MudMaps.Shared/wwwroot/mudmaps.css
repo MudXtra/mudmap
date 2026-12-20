@@ -113,10 +113,18 @@ div[mudsheet] .mm-sheet .mud-sheet-content { padding: 0; min-height: 0; }
    theme's --purple / --bg, because City does not define those. #020617 on #A78BFA is about 7:1. */
 .mm-nav .mud-button-group-root .mud-button-root.mm-nav-on { background-color: #A78BFA; color: #020617; font-weight: 600; cursor: default; }
 
+/* The Connect page's tab strip: a visible keyboard focus ring on every tab, in the theme's own primary colour. The
+   selected tab's fixed fill (the rule above) would otherwise hide MudBlazor's focus background. */
+.mm-connect-strip .mud-button-root:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
+/* The page heading takes focus after a direct open (FocusOnNavigate); it is not a control, so it shows no ring. */
+.mm-connect-h1:focus { outline: none; }
+
 /* The Connect-via-MCP page. */
 .mm-connect-endpoint { overflow-wrap: anywhere; }
 .mm-connect-tool { flex: none; text-transform: none; }
 .mm-connect-code { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: .8125rem; white-space: pre-wrap; }
+.mm-example-code { background: var(--mud-palette-background-gray); color: var(--mud-palette-text-primary); border: 1px solid var(--mud-palette-lines-default); border-radius: 8px; padding: 12px; margin: 4px 0 16px; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; }
+.mm-example-code:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
 .mm-grow { flex: 1 1 auto; min-width: 0; }
 .mm-search-results { position: absolute; left: 8px; right: 8px; top: calc(100% - 4px); z-index: 6; max-height: 36vh; overflow-y: auto; }
 .mm-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -170,3 +178,18 @@ div[mudsheet] .mm-sheet .mud-sheet-content { padding: 0; min-height: 0; }
 .mm-conflict-label { fill: var(--mm-danger); font-weight: 700; paint-order: stroke; stroke: var(--mud-palette-background); }
 .mm-pin rect { fill: var(--mud-palette-background); stroke: var(--mm-danger); }
 .mm-pin text { fill: var(--mm-danger); font-weight: 700; }
+
+/* Connect skill tabs: the link an agent is given, its copy button, and the release test. */
+.mm-skill-share { border-top: 1px solid var(--mud-palette-lines-default); margin-top: 16px; padding-top: 12px; }
+.mm-copy-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 6px; }
+.mm-copy-url { flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere; background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default); border-radius: 6px; padding: 6px 10px; font-size: .8125rem; }
+.mm-copy-button { flex: none; }
+.mm-copy-button:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
+.mm-copy-status { flex-basis: 100%; font-size: .875rem; color: var(--mud-palette-success); }
+.mm-copy-refused { color: var(--mud-palette-error); }
+.mm-skill-wins { border-left: 4px solid var(--mud-palette-primary); }
+.mm-skill-wins-figures { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 8px 0 12px; }
+.mm-skill-wins-figure { display: flex; flex-direction: column; gap: 2px; }
+.mm-skill-wins-model { font-size: .875rem; }
+.mm-skill-wins-count { font-size: 1.5rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.mm-connect-win { border-left: 4px solid var(--mud-palette-primary); padding: 8px 12px; }

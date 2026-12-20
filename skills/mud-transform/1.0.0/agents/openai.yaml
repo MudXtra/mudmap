@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mud Transform"
+  short_description: "Translate designs to MudBlazor and its extensions"
+  default_prompt: "Use $mud-transform to translate this design to MudBlazor and its extensions."

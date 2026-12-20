@@ -13,7 +13,7 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
     private WebApplicationFactory<Program> App => factory.WithWebHostBuilder(b =>
     {
         b.UseSetting("Maps:ReposRoot", "/nonexistent");
-        b.UseSetting("Maps:Sites:colony", "/nonexistent");
+        b.UseSetting("Maps:Sites:city", "/nonexistent");
         b.ConfigureServices(s =>
         {
             var hosted = s.Where(d => d.ImplementationType == typeof(MapRefreshService)).ToList();
@@ -76,16 +76,16 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
         var app = factory.WithWebHostBuilder(b =>
         {
             b.UseSetting("Maps:ReposRoot", "/nonexistent");
-            b.UseSetting("Maps:Sites:colony", site.FullName);
+            b.UseSetting("Maps:Sites:city", site.FullName);
             b.ConfigureServices(s => s.Remove(s.Single(d => d.ImplementationType == typeof(MapRefreshService))));
         });
         var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var bare = await client.GetAsync("/colony?zoom=x");
+        var bare = await client.GetAsync("/city?zoom=x");
         Assert.Equal(HttpStatusCode.Redirect, bare.StatusCode);
-        Assert.Equal("/colony/?zoom=x", bare.Headers.Location?.OriginalString);
+        Assert.Equal("/city/?zoom=x", bare.Headers.Location?.OriginalString);
 
-        var index = await client.GetAsync("/colony/");
+        var index = await client.GetAsync("/city/");
         Assert.Equal(HttpStatusCode.OK, index.StatusCode);
         var csp = index.Headers.GetValues("Content-Security-Policy").Single();
         Assert.Contains("'wasm-unsafe-eval'", csp);
@@ -96,8 +96,8 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
     public async Task Missing_site_folder_is_not_served_and_paths_cannot_escape()
     {
         var client = App.CreateClient();
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/colony/index.html")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/colony/../../etc/passwd")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/city/index.html")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/city/../../etc/passwd")).StatusCode);
     }
 
     [Fact]
@@ -139,12 +139,12 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
         var app = factory.WithWebHostBuilder(b =>
         {
             b.UseSetting("Maps:ReposRoot", "/nonexistent");
-            b.UseSetting("Maps:FrameAncestors:0", "https://ai.coderproject.org");
+            b.UseSetting("Maps:FrameAncestors:0", "https://embed.example.org");
             b.UseSetting("Maps:FrameAncestors:1", "*");
             b.UseSetting("Maps:FrameAncestors:2", "http://plain.example");
             b.ConfigureServices(s => s.Remove(s.Single(d => d.ImplementationType == typeof(MapRefreshService))));
         });
         var csp = (await app.CreateClient().GetAsync("/api/health")).Headers.GetValues("Content-Security-Policy").Single();
-        Assert.Contains("frame-ancestors 'self' https://ai.coderproject.org;", csp);
+        Assert.Contains("frame-ancestors 'self' https://embed.example.org;", csp);
     }
 }

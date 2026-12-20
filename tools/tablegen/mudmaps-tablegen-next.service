@@ -1,0 +1,59 @@
+# The NEXT table unit (design r2 §4 must 5, §12.4, §13.2, §13.3): builds the identity folder <root>/t1-v<N> with the
+# generator of the new format version, beside the live unit, until the swap (§5, §6). It is the live unit with only these
+# lines changed (tools/tablegen/test_units.py enforces it): Description; ExecStart (the driver from the new commit, --tables
+# naming the identity folder, --generator and --generator-sha256 naming the new generator, and --exclusive-with <root>);
+# BindPaths= and ReadWritePaths= naming the identity folder; and one added BindReadOnlyPaths=<root>, so <root> is
+# read-only and only <root>/t1-v<N> is writable.
+# Exclusion: --exclusive-with holds <root>/.tablegen-driver.lock, the lock the live driver holds for its whole run, so any
+# start of either unit during the other's run exits 3 and does nothing (§13.2). Started only by
+# mudmaps-tablegen-next.timer (03:00, Persistent=false, §13.3); never by hand, never by internal-repos-refresh.
+# Settings: NEXT-COMMIT (the reviewed commit whose driver.py is installed as driver-NEXT-COMMIT.py and whose generator is
+# generator-NEXT-COMMIT.d/gen), SHA256-OF-SHA256SUMS (that generator's gen.sha256), and t1-vN (this commit's IdentityDir).
+# Removed after the switch (§5 step 7, §6 step 6): the live unit is repointed, this timer disabled, this unit deleted.
+# Option B (2026-12-11): ExecStart runs the driver through driver-loader.py, which checks its bytes against DRIVER-SHA256
+# (the sha256 of driver-NEXT-COMMIT.py, a setting like the others) and runs exactly those bytes (README, option B).
+[Unit]
+Description=Mud Maps component tables (next format version): one build of <root>/t1-vN beside the live unit
+ConditionPathIsMountPoint=/mnt/mudmaps
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -c 'import sys;sys.excepthook=lambda t,v,b:print("driver fingerprint check refused:",t.__name__,str(v)+"; nothing started",file=sys.stderr);import os,stat,hashlib,re;p,h=sys.argv[1],sys.argv[2];re.fullmatch("[0-9a-f]{64}",h) or sys.exit("driver fingerprint check refused: the expected sha256 is malformed; nothing started");f=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC);s=os.fstat(f);stat.S_ISREG(s.st_mode) and s.st_nlink==1 or sys.exit("driver fingerprint check refused: not a regular file with one link; nothing started");b=bytearray();any(b.extend(x) or len(b)>1048576 for x in iter(lambda:os.read(f,65536),b""));len(b)<=1048576 or sys.exit("driver fingerprint check refused: larger than 1 MiB; nothing started");hashlib.sha256(b).hexdigest()==h or sys.exit("driver fingerprint check refused: sha256 does not match the unit; nothing started");os.close(f);sys.argv[:]=[p]+sys.argv[3:];c=compile(bytes(b),p,"exec");sys.excepthook=sys.__excepthook__;exec(c,{"__name__":"__main__","__file__":p,"__builtins__":__builtins__})' /mnt/mudmaps/tools/mudmaps-tablegen/driver-NEXT-COMMIT.py DRIVER-SHA256 --tables /mnt/mudmaps/state/mudmaps-tables/t1-vN --generator /mnt/mudmaps/tools/mudmaps-tablegen/generator-NEXT-COMMIT.d/gen --generator-sha256 SHA256-OF-SHA256SUMS --exclusive-with /mnt/mudmaps/state/mudmaps-tables --deadline-minutes 20 --child-timeout 300 --max-passes 8 --heap-mb 1024
+
+# U-1: the refresh unit's limits, and its own memory.
+NoNewPrivileges=yes
+MemoryMax=2G
+MemorySwapMax=0
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=25min
+KillMode=control-group
+UMask=0022
+
+# U-3: nothing visible but the driver, the generator and the table directory. PrivateIPC= is left out: this host's user
+# manager cannot set up an IPC namespace (it is an LXC guest), and with it the unit fails at NAMESPACE (exit 226).
+ProtectSystem=strict
+ProtectHome=tmpfs
+TemporaryFileSystem=/mnt:ro
+BindReadOnlyPaths=/mnt/mudmaps/tools/mudmaps-tablegen
+BindReadOnlyPaths=/mnt/mudmaps/state/mudmaps-tables
+BindPaths=/mnt/mudmaps/state/mudmaps-tables/t1-vN
+ReadWritePaths=/mnt/mudmaps/state/mudmaps-tables/t1-vN
+InaccessiblePaths=-/mnt/mudmaps/InternalRepos
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=

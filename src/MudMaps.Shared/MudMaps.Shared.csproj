@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- The locked restore of the build entry runs with -r linux-x64 for the server; the lock file carries that runtime. -->
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -13,13 +16,32 @@
     <AssemblyMetadata Include="MudMaps.ZoomJsVersion" Value="$([MSBuild]::StableStringHash($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)wwwroot/zoom.js'))))" />
   </ItemGroup>
 
+  <!-- The build-time skill index (design 02321 section 5): the repository's published.json, compiled in. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\skills\published.json" LogicalName="MudMaps.Shared.skills.published.json" />
+  </ItemGroup>
+
+  <!-- The saved samples of the MCP tab's "See an example" popups (ConnectExamples): the HTTP request and the server's
+       answer as captured by the launch check, and the committed agent text the server serves. -->
+  <ItemGroup>
+    <Content Remove="examples\**" />
+    <None Remove="examples\**" />
+    <EmbeddedResource Include="examples\http-request.json" LogicalName="MudMaps.Shared.examples.http-request.json" />
+    <EmbeddedResource Include="examples\http-response.json" LogicalName="MudMaps.Shared.examples.http-response.json" />
+    <EmbeddedResource Include="..\MudMaps.AgentText\agent-text\full.txt" LogicalName="MudMaps.Shared.examples.agent.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MudMaps.Shared.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <SupportedPlatform Include="browser" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
     <PackageReference Include="MudBlazor" Version="9.11.0" />
     <PackageReference Include="MudX.MudBlazor.Extension" Version="9.10.0" />
   </ItemGroup>

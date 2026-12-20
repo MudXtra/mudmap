@@ -4,6 +4,12 @@
 #   MUDMAPS_STACK_DIR   folder holding state/ and secrets/github-token
 #   MUDMAPS_REPOS_DIR   read-only checkout of the mapped repositories
 #   MUDMAPS_BIND_ADDR   host address the port is published on
+#   MUDMAPS_TABLES_DIR  read-only view of the component table root; the server reads <root>/t1-v<N> of its own
+#                       format version
+#   MUDMAPS_LOOKUP_DIR  read-only lookup index
+#   MUDMAPS_FRAME_ANCESTOR  optional https origin allowed to frame the site (CSP frame-ancestors); empty: self only
+# A production host may keep its own copy of this file (for example to pin the image by ID). The public switch for
+# the downloadable agent files is never set in this file (a test holds it); set it on the host per published version.
 name: mudmaps
 services:
   mudmaps:
@@ -22,10 +28,12 @@ services:
     memswap_limit: 3g
     oom_score_adj: 500
     environment:
-      Maps__FrameAncestors__0: https://ai.coderproject.org
-      Maps__FrameAncestors__1: https://ai.arctechonline.tech
+      Maps__FrameAncestors__0: ${MUDMAPS_FRAME_ANCESTOR:-}
       Maps__GitHubTokenFile: /run/secrets/github-token
-      DOTNET_GCHeapHardLimit: "0x30000000"
+      Maps__Components__Enabled: "true"
+      Maps__Components__TableDirectory: /data/tables
+      Maps__Lookup__IndexDirectory: /data/lookup
+      DOTNET_GCHeapHardLimit: "0x60000000"
       Maps__Research__Enabled: "true"
       Maps__Research__MergedGraph: /data/InternalRepos/_merged/mud/graph.json
       Maps__Research__MaxContexts: "3"
@@ -34,6 +42,14 @@ services:
       - type: bind
         source: ${MUDMAPS_REPOS_DIR:?set in .env}
         target: /data/InternalRepos
+        read_only: true
+      - type: bind
+        source: ${MUDMAPS_LOOKUP_DIR:?set in .env}
+        target: /data/lookup
+        read_only: true
+      - type: bind
+        source: ${MUDMAPS_TABLES_DIR:?set in .env}
+        target: /data/tables
         read_only: true
       # The one writable path the usage counters need; everything else stays read-only.
       # On the host: mkdir -p $MUDMAPS_STACK_DIR/state && chown 1654:1654 $MUDMAPS_STACK_DIR/state

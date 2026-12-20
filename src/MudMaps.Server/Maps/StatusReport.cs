@@ -4,8 +4,11 @@ using Microsoft.Extensions.Options;
 
 namespace MudMaps.Server.Maps;
 
-/// <summary>What <c>GET /api/status</c> returns. Small and cheap; nothing here is part of the map body.</summary>
-public sealed record StatusDto(DateTimeOffset? CheckedAt, string? MapGeneratedAt, bool PrsLive);
+/// <summary>
+/// What <c>GET /api/status</c> returns. Small and cheap; nothing here is part of the map body. <paramref name="Lookup"/> is
+/// the lookup's reload and integrity counters (F5), added by the endpoint.
+/// </summary>
+public sealed record StatusDto(DateTimeOffset? CheckedAt, string? MapGeneratedAt, bool PrsLive, MudMaps.Server.Research.LookupStatus? Lookup = null);
 
 /// <summary>
 /// Answers "when was the data last confirmed current?" without touching the map. That is the older of the last

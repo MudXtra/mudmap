@@ -5,7 +5,7 @@ using MudBlazor.Services;
 namespace MudMaps.Shared.Tests;
 
 /// <summary>The hero's app switch: a Space | City button group, the current app selected and the other
-/// a link to it; no menu, and nothing that points to Colony or Islands.</summary>
+/// a link to it; no menu, and no link to any other app.</summary>
 // MudBlazor's services are async-disposable only, so the context is disposed with DisposeAsync, not by xUnit's Dispose.
 public sealed class MapNavTests : IAsyncLifetime
 {
@@ -54,25 +54,15 @@ public sealed class MapNavTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("colony")]
-    [InlineData("islands")]
-    public void Colony_and_Islands_show_both_links_with_neither_selected(string current)
+    [InlineData("space")]
+    [InlineData("city")]
+    public void There_is_no_menu_arrow_and_the_switch_links_only_to_space_or_city(string current)
     {
         var nav = Render(current, current);
-        Assert.Empty(nav.FindAll($"{Switch} [aria-current]"));
-        Assert.Empty(nav.FindAll(".mm-nav-on"));
-        var links = nav.FindAll($"{Switch} a");
-        Assert.Equal(["http://localhost/space/", "http://localhost/city/"], links.Select(a => a.GetAttribute("href")));
-    }
-
-    [Fact]
-    public void There_is_no_menu_arrow_and_no_link_to_colony_or_islands()
-    {
-        var nav = Render("space", "space");
         Assert.Empty(nav.FindAll(".mud-menu"));
         Assert.Empty(nav.FindAll($"{Switch} svg"));
-        Assert.DoesNotContain(nav.FindAll("a"), a =>
-            (a.GetAttribute("href") ?? "").Contains("colony") || (a.GetAttribute("href") ?? "").Contains("islands"));
+        Assert.All(nav.FindAll($"{Switch} a"), a =>
+            Assert.Contains(a.GetAttribute("href"), new[] { "http://localhost/space/", "http://localhost/city/" }));
     }
 
     [Fact]
@@ -121,6 +111,8 @@ public sealed class MapNavTests : IAsyncLifetime
     [Fact]
     public void The_switch_sends_only_the_space_and_city_nav_events()
     {
-        Assert.Equal(["mcp_chip_click", "nav_space", "nav_city"], UsageEvents.Names);
+        // The nav events are Space and City only; the Connect tab events follow from the tab registry (design 02321 section 8).
+        Assert.Equal(["mcp_chip_click", "nav_space", "nav_city", "connect_tab_mcp", "connect_tab_components", "connect_tab_pr-review",
+            "connect_tab_transform", "connect_tab_tour"], UsageEvents.Names);
     }
 }

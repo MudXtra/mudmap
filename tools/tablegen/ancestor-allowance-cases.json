@@ -1,0 +1,307 @@
+{
+ "comment": "Option B's allowance on / (DESIGN-B r1 §6, r2 §7). Read by tools/tablegen/test_ancestor_rule.py and by tests/MudMaps.Server.Tests/Components/TableDirectoryHandleAllowanceTests.cs, so Python and C# cannot drift. Defaults: ids [1000,1000,1000,1000] (uid, euid, gid, egid), uid_map and gid_map \"1000 1000 1\\n\", overflowuid \"65534\\n\", owner 65534, ro true, arch x86_64. null = the file is absent. {pad_to, line} = the line left-padded with spaces to that many bytes. expect: \"accept\", or a text the refusal reason must contain.",
+ "cases": [
+  {
+   "name": "all four hold",
+   "expect": "accept"
+  },
+  {
+   "name": "padded like the kernel prints it",
+   "expect": "accept",
+   "uid_map": "         1000       1000          1\n",
+   "gid_map": "         1000       1000          1\n"
+  },
+  {
+   "name": "uid_map exactly 4096 bytes",
+   "expect": "accept",
+   "uid_map": {
+    "pad_to": 4096,
+    "line": "1000 1000 1\n"
+   }
+  },
+  {
+   "name": "uid_map 4097 bytes",
+   "expect": "longer than 4096",
+   "uid_map": {
+    "pad_to": 4097,
+    "line": "1000 1000 1\n"
+   }
+  },
+  {
+   "name": "uid_map: two lines",
+   "expect": "not exactly one line",
+   "uid_map": "1000 1000 1\n1000 1000 1\n"
+  },
+  {
+   "name": "uid_map: an extra field",
+   "expect": "field",
+   "uid_map": "1000 1000 1 1\n"
+  },
+  {
+   "name": "uid_map: a missing field",
+   "expect": "field",
+   "uid_map": "1000 1000\n"
+  },
+  {
+   "name": "uid_map: a signed field",
+   "expect": "32-bit",
+   "uid_map": "+1000 1000 1\n"
+  },
+  {
+   "name": "uid_map: a hex field",
+   "expect": "32-bit",
+   "uid_map": "0x3e8 1000 1\n"
+  },
+  {
+   "name": "uid_map: a non-digit field",
+   "expect": "32-bit",
+   "uid_map": "1000 1000 a\n"
+  },
+  {
+   "name": "uid_map: a number above 4294967295",
+   "expect": "32-bit",
+   "uid_map": "4294967296 1000 1\n"
+  },
+  {
+   "name": "uid_map: eleven digits",
+   "expect": "32-bit",
+   "uid_map": "00000001000 1000 1\n"
+  },
+  {
+   "name": "uid_map: length 2",
+   "expect": "single identity line",
+   "uid_map": "1000 1000 2\n"
+  },
+  {
+   "name": "uid_map: inside is not this id",
+   "expect": "single identity line",
+   "uid_map": "1001 1000 1\n"
+  },
+  {
+   "name": "uid_map: outside is not this id",
+   "expect": "single identity line",
+   "uid_map": "1000 1001 1\n"
+  },
+  {
+   "name": "uid_map: empty",
+   "expect": "not exactly one line",
+   "uid_map": ""
+  },
+  {
+   "name": "uid_map: space only",
+   "expect": "field",
+   "uid_map": "   \n"
+  },
+  {
+   "name": "uid_map: no trailing newline",
+   "expect": "not exactly one line",
+   "uid_map": "1000 1000 1"
+  },
+  {
+   "name": "uid_map: bytes after the line",
+   "expect": "not exactly one line",
+   "uid_map": "1000 1000 1\nx"
+  },
+  {
+   "name": "uid_map: unreadable",
+   "expect": "could not be opened",
+   "uid_map": null
+  },
+  {
+   "name": "uid_map: the initial namespace",
+   "expect": "single identity line",
+   "uid_map": "         0          0 4294967295\n"
+  },
+  {
+   "name": "uid_map: this host's LXC namespace",
+   "expect": "single identity line",
+   "uid_map": "         0     100000      65536\n"
+  },
+  {
+   "name": "uid_map: too long",
+   "expect": "longer than 4096",
+   "uid_map": {
+    "pad_to": 5000,
+    "line": "1000 1000 1\n"
+   }
+  },
+  {
+   "name": "gid_map: two lines",
+   "expect": "not exactly one line",
+   "gid_map": "1000 1000 1\n1000 1000 1\n"
+  },
+  {
+   "name": "gid_map: an extra field",
+   "expect": "field",
+   "gid_map": "1000 1000 1 1\n"
+  },
+  {
+   "name": "gid_map: a missing field",
+   "expect": "field",
+   "gid_map": "1000 1000\n"
+  },
+  {
+   "name": "gid_map: a signed field",
+   "expect": "32-bit",
+   "gid_map": "+1000 1000 1\n"
+  },
+  {
+   "name": "gid_map: a hex field",
+   "expect": "32-bit",
+   "gid_map": "0x3e8 1000 1\n"
+  },
+  {
+   "name": "gid_map: a non-digit field",
+   "expect": "32-bit",
+   "gid_map": "1000 1000 a\n"
+  },
+  {
+   "name": "gid_map: a number above 4294967295",
+   "expect": "32-bit",
+   "gid_map": "4294967296 1000 1\n"
+  },
+  {
+   "name": "gid_map: eleven digits",
+   "expect": "32-bit",
+   "gid_map": "00000001000 1000 1\n"
+  },
+  {
+   "name": "gid_map: length 2",
+   "expect": "single identity line",
+   "gid_map": "1000 1000 2\n"
+  },
+  {
+   "name": "gid_map: inside is not this id",
+   "expect": "single identity line",
+   "gid_map": "1001 1000 1\n"
+  },
+  {
+   "name": "gid_map: outside is not this id",
+   "expect": "single identity line",
+   "gid_map": "1000 1001 1\n"
+  },
+  {
+   "name": "gid_map: empty",
+   "expect": "not exactly one line",
+   "gid_map": ""
+  },
+  {
+   "name": "gid_map: space only",
+   "expect": "field",
+   "gid_map": "   \n"
+  },
+  {
+   "name": "gid_map: no trailing newline",
+   "expect": "not exactly one line",
+   "gid_map": "1000 1000 1"
+  },
+  {
+   "name": "gid_map: bytes after the line",
+   "expect": "not exactly one line",
+   "gid_map": "1000 1000 1\nx"
+  },
+  {
+   "name": "gid_map: unreadable",
+   "expect": "could not be opened",
+   "gid_map": null
+  },
+  {
+   "name": "gid_map: the initial namespace",
+   "expect": "single identity line",
+   "gid_map": "         0          0 4294967295\n"
+  },
+  {
+   "name": "gid_map: this host's LXC namespace",
+   "expect": "single identity line",
+   "gid_map": "         0     100000      65536\n"
+  },
+  {
+   "name": "gid_map: too long",
+   "expect": "longer than 4096",
+   "gid_map": {
+    "pad_to": 5000,
+    "line": "1000 1000 1\n"
+   }
+  },
+  {
+   "name": "overflowuid: unreadable",
+   "expect": "could not be opened",
+   "overflowuid": null
+  },
+  {
+   "name": "overflowuid: empty",
+   "expect": "not exactly one line",
+   "overflowuid": ""
+  },
+  {
+   "name": "overflowuid: non-numeric",
+   "expect": "32-bit",
+   "overflowuid": "nobody\n"
+  },
+  {
+   "name": "overflowuid: trailing garbage",
+   "expect": "not exactly one line",
+   "overflowuid": "65534\nx"
+  },
+  {
+   "name": "overflowuid: two fields",
+   "expect": "field",
+   "overflowuid": "65534 1\n"
+  },
+  {
+   "name": "overflowuid: above u32",
+   "expect": "32-bit",
+   "overflowuid": "4294967296\n"
+  },
+  {
+   "name": "overflowuid: zero",
+   "expect": "overflow uid is 0 or this user",
+   "overflowuid": "0\n"
+  },
+  {
+   "name": "overflowuid: this user",
+   "expect": "overflow uid is 0 or this user",
+   "overflowuid": "1000\n"
+  },
+  {
+   "name": "owner is not the overflow uid (1001)",
+   "expect": "not owned by the overflow uid",
+   "owner": 1001
+  },
+  {
+   "name": "fstatvfs fails",
+   "expect": "fstatvfs failed",
+   "ro": null
+  },
+  {
+   "name": "/ is read-write",
+   "expect": "not a read-only mount",
+   "ro": false
+  },
+  {
+   "name": "uid is not euid",
+   "expect": "uid is not euid",
+   "ids": [
+    1001,
+    1000,
+    1000,
+    1000
+   ]
+  },
+  {
+   "name": "gid is not egid",
+   "expect": "gid is not egid",
+   "ids": [
+    1000,
+    1000,
+    1001,
+    1000
+   ]
+  },
+  {
+   "name": "arm64",
+   "expect": "architecture not supported",
+   "arch": "aarch64"
+  }
+ ]
+}

@@ -54,12 +54,13 @@ public static partial class OpenPrParser
         _ => "NONE",
     };
 
-    public static string Clean(string? text, int max)
-    {
-        if (string.IsNullOrEmpty(text)) return "";
-        var s = new string(text.Where(c => !char.IsControl(c)).ToArray()).Trim();
-        return s.Length > max ? s[..max] : s;
-    }
+    /// <summary>
+    /// One clean line from a pull request's own text (title, label, branch, path): the component answers' sanitizer
+    /// (<see cref="Components.UpstreamText.Clean"/>), so control, format (zero-width, bidi, tag), private-use and
+    /// unassigned characters are dropped, white space is collapsed, a token prefix is withheld and the cap is applied
+    /// (security review N1, R4a-13). Anyone can open a pull request, so nothing here is trusted.
+    /// </summary>
+    public static string Clean(string? text, int max) => Components.UpstreamText.Clean(text, max) ?? "";
 
     public static string Author(JsonElement author) =>
         author.ValueKind == JsonValueKind.Object && author.TryGetProperty("login", out var l) && l.GetString() is { } login && Login().IsMatch(login)

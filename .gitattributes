@@ -1,0 +1,3 @@
+skills/** -text
+src/MudMaps.AgentText/agent-text/*.txt -text
+src/MudMaps.Shared/examples/* -text

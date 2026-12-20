@@ -13,9 +13,7 @@ Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
 # Where the clones and the published apps live, and the proxy path (match MUDMAPS_PATH_BASE in tools/publish.sh).
 Environment=Maps__ReposRoot=/opt/mudmaps/repos
-Environment=Maps__Sites__colony=/opt/mudmaps/site/colony
 Environment=Maps__Sites__city=/opt/mudmaps/site/city
-Environment=Maps__Sites__islands=/opt/mudmaps/site/islands
 Environment=Maps__Sites__space=/opt/mudmaps/site/space
 Environment=Maps__PathBase=/mudmap
 # Sites allowed to embed the maps in an iframe (https origins only).
