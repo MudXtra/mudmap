@@ -3,6 +3,12 @@
 Use this when every server, disk and copy is gone and all you have is this repository and the owner's secrets. Work
 top to bottom. Each step says what to run and what you should see. If a step does not print what it says, stop there.
 
+This is a functional rebuild from today's upstream inputs: the maps, lookups and tables are made again from the
+repositories and releases as they are now, not copied bit for bit from the lost day.
+
+Every `<…>` in a command is a value you must type in before you paste it. Commands that start with `sudo` need root;
+everything else runs as the account named in the step.
+
 The examples use the reference layout `/mnt/mudmaps/...` on the build host, the same paths the unit files and tests
 use. Another layout works, but then you must change the same paths in the unit files and in `driver.py`'s two path
 constants before you publish (see [tools/tablegen/README.md](../tools/tablegen/README.md), "Install").
@@ -13,23 +19,42 @@ constants before you publish (see [tools/tablegen/README.md](../tools/tablegen/R
 |---|---|---|
 | This repository | the commit you deploy (`main`) | GitHub, `MudXtra/mudmap` |
 | The 15 mapped repositories | their default branches (maps, lookups) and their latest releases (tables) | GitHub; the list is `src/MudMaps.Server/MapsOptions.cs` and `tools/refresh_repos.py` |
-| .NET SDK | exactly `10.0.116`, at a fixed dotnet root | `deploy/build-toolchain.txt` (`dotnet-root`, `sdk-version`) |
+| A Linux x86-64 build host with a systemd user manager | the scripts publish `linux-x64`; the table units check for x86-64 | |
+| .NET SDK | exactly `10.0.116`, unpacked at `/usr/lib/dotnet` | `deploy/build-toolchain.txt` (`dotnet-root`, `sdk-version`); see "The SDK" below |
 | graphify, for the maps | `graphifyy` 0.9.124 | `uv tool install graphifyy==0.9.124` |
 | graphify, inside the image | `graphifyy[mcp]` 0.9.108, hash-locked | `deploy/graphify/requirements.in` and `requirements.lock`; the image installs it |
 | Python | 3.11 or newer on the build host (3.12.13 inside the image) | your distribution |
+| Host tools | `git`, `bash`, `uv`, `zstd`, GNU coreutils, `acl` (`getfacl`), `curl` | your distribution |
 | Docker with the compose plugin | any current release | your distribution |
 | Base images | pinned by digest | `deploy/Dockerfile` |
-| A Linux build host with systemd user units | for the nightly tables | |
 | A production host with Docker | can be the build host | |
 | A TLS reverse proxy and a DNS name | your choice | |
 
-Secrets, by name only (the values are with the owner, never in this repository):
+### The SDK
+
+The build entry and `tools/test.sh` refuse any SDK but the one in `deploy/build-toolchain.txt`, and the image build
+stages its own `global.json` with `rollForward: disable`. There is no `global.json` in the repository on purpose.
+Install that exact SDK at `/usr/lib/dotnet`:
+
+```bash
+curl -fLO https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.116/dotnet-sdk-10.0.116-linux-x64.tar.gz
+sha512sum dotnet-sdk-10.0.116-linux-x64.tar.gz   # compare with the sha512 on the .NET 10.0 release page for SDK 10.0.116
+sudo mkdir -p /usr/lib/dotnet && sudo tar -xzf dotnet-sdk-10.0.116-linux-x64.tar.gz -C /usr/lib/dotnet
+/usr/lib/dotnet/dotnet --version                  # 10.0.116
+```
+
+To move to a newer SDK, change `deploy/build-toolchain.txt` in a reviewed commit; nothing else picks the SDK.
+
+### Secrets
+
+By name only (the values are with the owner, never in this repository):
 
 | Secret | Used as | Without it |
 |---|---|---|
-| `github-token` | a GitHub token with public, read-only access, in the file `<stack>/secrets/github-token`, read by `Maps__GitHubTokenFile` | the site runs, but shows no live pull requests and the PR tools answer without live data |
+| `github-token` | a GitHub token with public, read-only access, in the file `<stack>/secrets/github-token`, read by `Maps__GitHubTokenFile` | the site runs, but shows no live pull requests and the PR tools answer without live data (step 8 shows the no-token setup) |
 
-Nothing else is secret. The image needs no registry login (its bases are public), and the MCP server has no sign-in.
+Nothing else is secret. The image needs no registry login (its bases are public), and the MCP server (Model Context
+Protocol: the endpoint AI agents call) has no sign-in.
 
 ## The steps
 
@@ -38,29 +63,67 @@ Nothing else is secret. The image needs no registry login (its bases are public)
 ```bash
 git clone https://github.com/MudXtra/mudmap.git /mnt/mudmaps/repos/mud-maps
 cd /mnt/mudmaps/repos/mud-maps
+C=$(git rev-parse HEAD)                                     # the full 40-character commit you deploy
 python3 -I tools/tablegen/table_version.py check; echo "exit $?"
 python3 -I tools/tablegen/table_version.py print
+git worktree add --detach /mnt/mudmaps/worktrees/mud-maps "$C"   # the reviewed checkout Q6 reads (step 6)
 ```
 
-Expect `exit 0` and `1/v3`. `1/v3` is the table identity the server will look for (`<table root>/t1-v3`).
+Expect `exit 0` and `1/v3`. `1/v3` is the table identity the server will look for (`<table root>/t1-v3`). `$C` is
+"the commit" everywhere below; `<commit12>` is its first 12 characters (`${C:0:12}`).
 
 ### 2. Build and test
 
+Run the tests with a plain absolute `HOME` (no `..`, no link, no world-writable folder on its path): the table
+readers and writers refuse other paths by design, and the tests make their fixtures under `HOME` (or under
+`MUDMAPS_TEST_TMP` if you set it, which has the same rule).
+
+The quick check needs only this repository:
+
 ```bash
-export PATH=/usr/lib/dotnet:$PATH          # the dotnet-root in deploy/build-toolchain.txt
+export PATH=/usr/lib/dotnet:$PATH DOTNET_ROOT=/usr/lib/dotnet
 dotnet --version                           # 10.0.116
 dotnet build MudMaps.slnx -c Release
 dotnet test MudMaps.slnx -c Release --no-build --filter "Category!=InternalRepos"
-tools/frozen-repos/build-frozen-root.sh /mnt/mudmaps/frozen-repos     # once; the clones the full suite compares with
-MUDMAPS_REPOS_ROOT=/mnt/mudmaps/frozen-repos tools/test.sh
-git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json
+python3 -m unittest discover -s tools/tablegen -p 'test_*.py'
+python3 -m unittest discover -s tools/build -p 'test_*.py'
+python3 -I tools/test_refresh_repos.py
+python3 -I tools/frozen-repos/test_build_frozen_root.py
 ```
 
 Expect `0 Error(s)` from the build, two `Passed!` lines (`MudMaps.Shared.Tests`, `MudMaps.Server.Tests`) with
-`Failed: 0`, and `test.sh: exit 0` (some Python tests skip on a host without the reference layout; that is expected).
-The last line undoes the lock-file rewrite a local build makes; the image build needs the committed lock files.
+`Failed: 0`, and `OK` from each Python suite (some tests skip on a host without the reference layout).
+
+The full suite also needs the frozen clone root: the 13 repositories of `tools/frozen-repos/pins.txt`, each checked
+out at its pinned commit. Fetch the full content of each pin into a disposable source folder, then build the root
+from it. The builder refuses partial clones (the ones `refresh_repos.py` makes in step 3) and stops with exit 1 if any
+checkout is incomplete:
+
+```bash
+SOURCE=/mnt/mudmaps/tmp/pinned-sources      # disposable; must not exist yet
+FROZEN=/mnt/mudmaps/frozen-repos            # new or empty
+while read -r repo commit branch; do
+  [ -z "$repo" ] && continue
+  git init --quiet --initial-branch="$branch" "$SOURCE/$repo"
+  git -C "$SOURCE/$repo" -c fetch.fsckObjects=true fetch --quiet --depth=1 --no-tags \
+    "https://github.com/$repo.git" "$commit"
+  git -C "$SOURCE/$repo" update-ref "refs/heads/$branch" "$commit"
+  echo "fetched $repo $commit"
+done < tools/frozen-repos/pins.txt
+tools/frozen-repos/build-frozen-root.sh "$FROZEN" "$SOURCE"; echo "exit $?"
+MUDMAPS_REPOS_ROOT="$FROZEN" tools/test.sh
+git checkout -- src/MudMaps.City/packages.lock.json src/MudMaps.Stars/packages.lock.json
+```
+
+Expect 13 `fetched` lines (about a minute), then 13 `owner/repo commit branch` lines and `exit 0` from the builder
+(Git warns `source repository is shallow, ignoring --local`; that is expected), then `test.sh: exit 0`. The last line
+undoes the lock-file rewrite a local build makes; the image build needs the committed lock files. `$SOURCE` can be
+deleted once the root is built.
 
 ### 3. Clone and map the repositories
+
+Use a data root that holds nothing else: `refresh_repos.py` hard-resets its clones and removes untracked and ignored
+files in them. It finds `graphify` on `PATH` (`uv tool install` puts it in `~/.local/bin`) or takes `--graphify`.
 
 ```bash
 python3 tools/refresh_repos.py --root /mnt/mudmaps/InternalRepos --dry-run    # what it will do
@@ -69,7 +132,9 @@ python3 tools/refresh_repos.py --root /mnt/mudmaps/InternalRepos
 
 Expect a JSON report at the end with `"ok"` for all 15 repositories and `"merge": "ok"`, exit 0. You now have
 `/mnt/mudmaps/InternalRepos/<owner>/<repo>/graphify-out/graph.json` for each repository and
-`/mnt/mudmaps/InternalRepos/_merged/mud/graph.json`. The first run takes a while (MudBlazor is the largest).
+`/mnt/mudmaps/InternalRepos/_merged/mud/graph.json` (the merged graph the research tools read). The first run takes a
+while (MudBlazor is the largest). These 15 repositories are the maps and lookups; the 13 in `pins.txt` are only the
+test fixture.
 
 ### 4. Publish the table generator
 
@@ -79,7 +144,8 @@ Run the build entry from [deploy/README.md](../deploy/README.md) ("The build ent
 four values.
 
 Expect exit 0 and a new folder `/mnt/mudmaps/tools/mudmaps-tablegen/generator-<commit>.d/` holding `gen/`,
-`gen.sha256`, `PROVENANCE` and `BUILD_ENV`.
+`gen.sha256`, `PROVENANCE` and `BUILD_ENV`. Write the commit and the content of `gen.sha256` into your deploy record
+now, somewhere off this host (step 6 needs them as values you trust, not as files on this disk).
 
 ### 5. Build the lookup index
 
@@ -89,48 +155,160 @@ python3 tools/refresh_repos.py --root /mnt/mudmaps/InternalRepos \
   --generator "$G" --lookup /mnt/mudmaps/state/mudmaps-lookup
 ```
 
-Expect `"lookup": "ok"` in the report and about 30 shard files in `/mnt/mudmaps/state/mudmaps-lookup`.
+Expect `"lookup": "ok"` in the report and about 30 shard files plus `index.json` in
+`/mnt/mudmaps/state/mudmaps-lookup` (the type and member search the lookup tools read).
 
-Then put this command on an hourly timer (a systemd user timer works), so the maps and lookups follow the
-repositories. The server notices new graphs by itself.
+Then run this command every hour, so the maps and lookups follow the repositories; the server notices new graphs by
+itself. A systemd user timer, as the tables user (not tested on a live host here; `systemd-analyze --user verify`
+accepts both files):
 
-### 6. The table root and the nightly tables
+```ini
+# ~/.config/systemd/user/mudmaps-refresh.service
+[Unit]
+Description=Mud Maps: refresh clones, graphs and the lookup index
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/bin:/bin
+WorkingDirectory=/mnt/mudmaps/repos/mud-maps
+ExecStart=/usr/bin/python3 tools/refresh_repos.py --root /mnt/mudmaps/InternalRepos --generator <G> --lookup /mnt/mudmaps/state/mudmaps-lookup
 
-Follow [deploy/DEPLOY-CHECKLIST.md](../deploy/DEPLOY-CHECKLIST.md), section D ("First install of the table root"),
-with `<root>` = `/mnt/mudmaps/state/mudmaps-tables`, then [tools/tablegen/README.md](../tools/tablegen/README.md),
-"Install": copy `driver.py` beside the generator, fill in `--generator`, `--generator-sha256` and the driver's sha256 in
-`mudmaps-tablegen.service`, install the unit and timer as user units, run the Q6 preflight (checklist section F),
-then enable the timer. To have tables tonight rather than tomorrow, start the service once by hand:
+# ~/.config/systemd/user/mudmaps-refresh.timer
+[Unit]
+Description=Mud Maps: hourly refresh
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target
+```
+
+`<G>` is the full path from the first line of this step. Then `systemctl --user daemon-reload` and
+`systemctl --user enable --now mudmaps-refresh.timer`.
+
+### 6. First install of the table root and the nightly tables
+
+The nightly tables run as user units of one dedicated account (the "tables user", `mudmaps` below). Each step says
+what to run; [deploy/DEPLOY-CHECKLIST.md](../deploy/DEPLOY-CHECKLIST.md) sections D and F explain why. Not tested
+here end to end on a fresh host: the commands are the ones the reference host runs, and the unit render below was
+compared byte for byte with the reference host's installed v3 unit (only comments and one host-only path differ).
+
+**6a. Account and folders (root).** `/mnt/mudmaps` must be a mount point (the units check it). The account's group
+must be private: no members and no one else's primary group.
+
+```bash
+sudo useradd --create-home --user-group --shell /bin/bash mudmaps
+sudo loginctl enable-linger mudmaps                  # user timers run without a login
+sudo install -d -o mudmaps -g mudmaps -m 0775 /mnt/mudmaps /mnt/mudmaps/state /mnt/mudmaps/tools
+getent group mudmaps                                 # mudmaps:x:<gid>:   (nothing after the last colon)
+getent passwd | awk -F: -v g="$(id -g mudmaps)" '$4==g {print $1}'   # mudmaps only
+getfacl -p /mnt/mudmaps /mnt/mudmaps/state /mnt/mudmaps/tools   # only user::, group:: and other:: lines
+```
+
+Record the rest of the account evidence that checklist section C step 2 lists (`nsswitch.conf` and the userdb
+folders); the generator refuses a folder whose account sources it cannot verify.
+
+Do every step from here as `mudmaps` (for example `sudo -iu mudmaps`), and do steps 1 to 5 as `mudmaps` too, so the
+tools folder and the table root are writable by that account alone.
+
+**6b. Table root, folder and lock.**
+
+```bash
+R=/mnt/mudmaps/state/mudmaps-tables
+install -d -m 0755 "$R" "$R/t1-v3"
+install -m 0600 /dev/null "$R/.tablegen-driver.lock"     # never delete or replace it later
+```
+
+**6c. The driver and the live unit.** The driver is installed under its commit's name, read-only. The unit is the
+reviewed template rendered by the same function Q6 checks against:
+
+```bash
+cd /mnt/mudmaps/worktrees/mud-maps
+T=/mnt/mudmaps/tools/mudmaps-tablegen
+install -m 0444 tools/tablegen/driver.py "$T/driver-$C.py"
+D=$(sha256sum "$T/driver-$C.py" | cut -d' ' -f1)
+GS=$(cat "$T/generator-$C.d/gen.sha256")                 # must equal the value in your deploy record
+mkdir -p ~/.config/systemd/user
+python3 -I -c '
+import sys; sys.path.insert(0, "tools/tablegen"); import driver
+c, d, g, out = sys.argv[1:5]
+t = open("tools/tablegen/mudmaps-tablegen.service", encoding="utf-8").read()
+open(out, "x", encoding="utf-8").write(driver.render_unit(t, c, d, g, "t1-v3", True))
+' "$C" "$D" "$GS" ~/.config/systemd/user/mudmaps-tablegen.service
+install -m 0444 tools/tablegen/mudmaps-tablegen.timer ~/.config/systemd/user/mudmaps-tablegen.timer
+chmod a-w ~/.config/systemd/user/mudmaps-tablegen.service
+systemctl --user daemon-reload
+systemctl --user cat mudmaps-tablegen.service | grep -c "driver-$C.py $D --tables $R/t1-v3 "   # 1
+```
+
+Do not enable the timer yet.
+
+**6d. Q6, the preflight of the installed unit.** Q6 is the command in
+[DEPLOY-CHECKLIST.md section F.4](../deploy/DEPLOY-CHECKLIST.md#f4-the-q6-command), run as `mudmaps` between 08:00
+and 21:00 America/Chicago. It reads the checkout made in step 1 (`/mnt/mudmaps/worktrees/mud-maps`), so `W` in it is
+already right. Fill in its `<…>` values, and for this first install change the last line of the body to end in
+`--unit mudmaps-tablegen.service --live-repointed --tables-dir t1-v3 --started "$S"`.
+
+The anchors must not come from this host's own copy, which is what Q6 checks. Make them on another machine from a
+fresh clone of the same commit, and keep them in your deploy record:
+
+```bash
+git clone https://github.com/MudXtra/mudmap.git anchors && cd anchors
+for f in q6-copy.py tablegen-preflight.sh driver.py driver-loader.py mudmaps-tablegen-next.service mudmaps-tablegen.service; do
+  printf '%s  %s\n' "$(git show "<commit>:tools/tablegen/$f" | sha256sum | cut -d' ' -f1)" "$f"
+done
+```
+
+`<GEN SHA256>` is the `gen.sha256` value you recorded in step 4. Expect a last line that begins `Q6 passed`. Then run
+the end check (section F.6). Anything else: stop, leave the timer off, and read section F.
+
+**6e. First night by hand, then the timer.**
 
 ```bash
 systemctl --user start mudmaps-tablegen.service
 systemctl --user show -p ExecMainStatus mudmaps-tablegen.service
+systemctl --user enable --now mudmaps-tablegen.timer
 ```
 
 Expect `ExecMainStatus=0` (or `10`: indexed, a few libraries left for the next night), and
 `/mnt/mudmaps/state/mudmaps-tables/t1-v3/index.json` with `"build": "1/v3"` and one `<owner>.<repo>.api.json` per
-library plus one `@<version>` file per release.
+library plus one `@<version>` file per release. If the start fails, leave the timer disabled.
 
 ### 7. Build the image
 
 Run the same build entry with `MM_MODE=build-image` and `MM_OUT=<an existing artifacts folder>`.
 
 Expect exit 0 and `<artifacts>/<commit12>-g0.9.108/` holding `IMAGE_ID`, `COMMIT`, `SHA256SUMS`, `TABLES_IDENTITY`
-(`1/v3`), `BUILD_ENV`, `FILES.sha256`, the logs and the image tar. `docker image ls mudmaps` shows
-`mudmaps:<commit12>-g0.9.108` with the ID in `IMAGE_ID`.
+(`1/v3`), `BUILD_ENV`, `FILES.sha256`, the logs and `mudmaps-<commit12>-g0.9.108.tar.zst`. `docker image ls mudmaps`
+shows `mudmaps:<commit12>-g0.9.108` with the ID in `IMAGE_ID`. Write `IMAGE_ID` and the `.tar.zst` sha256 into your
+deploy record: later checks compare against that record, not against files that sit next to the image.
 
-On another production host: copy the tar over, check it against `SHA256SUMS`, and `docker load -i <tar>`.
+On another production host: copy the folder over and follow [DEPLOY.md](DEPLOY.md), "Swap", step 1
+(`sha256sum -c SHA256SUMS`, `zstd -d`, `docker load -i`, compare the ID with your record).
 
 ### 8. The production host
 
+The container runs as uid and gid `1654`. Its state folder and its token file must be readable by that uid; Compose
+bind-mounts the token file as it is on the host.
+
 ```bash
-S=/srv/stacks/mudmaps                      # any folder
-mkdir -p $S/state $S/secrets
-sudo chown 1654:1654 $S/state
-install -m 0400 /dev/stdin $S/secrets/github-token   # paste the token, then Ctrl-D
-cp deploy/compose.yaml $S/compose.yaml
-sed -i "s/__TAG__/<commit12>-g0.9.108/" $S/compose.yaml
+S=/srv/stacks/mudmaps                                   # any folder
+sudo install -d -m 0755 "$S" "$S/secrets"
+sudo install -d -o 1654 -g 1654 -m 0700 "$S/state"
+cp deploy/compose.yaml "$S/compose.yaml"
+sed -i "s/__TAG__/<commit12>-g0.9.108/" "$S/compose.yaml"
 ```
+
+The token, either:
+
+```bash
+# with a token: paste it, then Ctrl-D
+sudo install -o 1654 -g 1654 -m 0400 /dev/stdin "$S/secrets/github-token"
+# without a token: an empty file (the site runs; no live pull requests)
+sudo install -o 1654 -g 1654 -m 0400 /dev/null "$S/secrets/github-token"
+```
+
+The file must exist (Compose refuses to start without it) and must be readable by uid 1654: an unreadable file stops
+the server at start-up.
 
 Write `$S/.env` (see [DEPLOY.md](DEPLOY.md) for every name):
 
@@ -140,43 +318,47 @@ MUDMAPS_REPOS_DIR=<read-only view of /mnt/mudmaps/InternalRepos>
 MUDMAPS_LOOKUP_DIR=<read-only view of /mnt/mudmaps/state/mudmaps-lookup>
 MUDMAPS_TABLES_DIR=<read-only view of /mnt/mudmaps/state/mudmaps-tables>
 MUDMAPS_BIND_ADDR=<the address your reverse proxy reaches>
-MUDMAPS_FRAME_ANCESTOR=                    # empty unless another site frames this one
+MUDMAPS_FRAME_ANCESTOR=                    # empty unless another site frames this one (see DEPLOY.md, "Upgrading")
 ```
 
 If the production host is not the build host, the three data folders reach it as read-only mounts (a network share or
 a bind mount into a container host). The container must be able to read them as "other".
 
-The secret file must be readable by the container user (`1654`): Docker Compose file secrets are bind mounts, so set
-its owner or mode to allow that.
+Check what Compose will run: `docker compose -p mudmaps --env-file "$S/.env" -f "$S/compose.yaml" config` prints
+the service with your paths and no error.
 
 ### 9. Check the tables, then start
 
 ```bash
-deploy/preflight-tables.sh --image "$(cat <artifacts>/<commit12>-g0.9.108/IMAGE_ID)" \
-  --recorded-id <artifacts>/<commit12>-g0.9.108/IMAGE_ID --tables <MUDMAPS_TABLES_DIR>
+A=<artifacts>/<commit12>-g0.9.108
+deploy/preflight-tables.sh --image "$(cat "$A/IMAGE_ID")" --recorded-id "$A/IMAGE_ID" --tables <MUDMAPS_TABLES_DIR>
 echo "exit $?"
-docker compose -p mudmaps -f $S/compose.yaml up -d
+docker compose -p mudmaps --env-file "$S/.env" -f "$S/compose.yaml" up -d
 ```
 
 Expect a line `preflight-tables: <image> reads 1/v3 as 1654:1654 from <root> ...` and `exit 0`, then a running
-container `mudmaps`.
+container `mudmaps`. `--recorded-id` should name a copy of `IMAGE_ID` from your deploy record when you have one.
 
 ### 10. The front door
 
 Point your reverse proxy (TLS) at `MUDMAPS_BIND_ADDR:8840`, and the DNS name at the proxy. The app sets its own
-security headers (CSP included); the proxy only forwards.
+security headers (CSP, the Content Security Policy, included); the proxy only forwards.
 
 ## How do I know it worked
 
 On the public name (or `http://<MUDMAPS_BIND_ADDR>:8840` before the proxy is up):
 
-- [ ] `curl -s <site>/api/health` shows `"ready":true`, `areas` above 100, `"prsLive":true`, a `tokenExpiresAt` date,
-      `"research":"ready"`, `"components":"ready"` and `"componentsStale":0`.
+- [ ] `curl -s <site>/api/health` shows `"ready":true`, `areas` above 100, `"research":"ready"`,
+      `"components":"ready"` and `"componentsStale":0`. With a token also `"prsLive":true` and a `tokenExpiresAt`
+      date; without one, `"prsLive":false` and `tokenExpiresAt` null, which is expected.
 - [ ] `<site>/space/` and `<site>/city/` show the maps with all 15 repositories.
-- [ ] `<site>/space/connect` shows the MCP address and, when `Maps__Skills__Enabled` is on, the three skills.
+- [ ] `<site>/space/connect` shows the MCP address.
 - [ ] `curl -s <site>/api/v1/tools` lists 12 tools.
-- [ ] `curl -s <site>/skills/index.json` lists the versions in `skills/published.json` (only with skills on).
-- [ ] `systemctl --user list-timers` on the build host shows the nightly table timer and your hourly refresh timer.
+- [ ] `<site>/skills/index.json` answers 404: the stock compose file leaves the downloadable skills off on purpose.
+      Turn them on only for approved versions (DEPLOY.md, "Host configuration"); then it lists the versions in
+      `skills/published.json`, and the Connect page shows the three skills.
+- [ ] `systemctl --user list-timers` as `mudmaps` on the build host shows the nightly table timer and the hourly
+      refresh timer.
 - [ ] The next morning, `t1-v3/index.json` has a new `generatedAt`.
 
 ## What this repository cannot bring back
@@ -185,7 +367,7 @@ On the public name (or `http://<MUDMAPS_BIND_ADDR>:8840` before the proxy is up)
 |---|---|---|
 | The public visit and call counters (`Usage__StateFile`, `stats.json`) | the figures on the site start again from zero | only in the production stack's `state/` folder; back it up yourself |
 | The GitHub token | no live pull requests until a new one is made | with the owner |
-| The production compose copy and `.env` | rebuilt from `deploy/compose.yaml` and step 8 | on the production host |
+| The production compose copy and `.env` | rebuilt from `deploy/compose.yaml` and step 8; any approved frame origin and switches (skills) must come from the owner's record | on the production host |
 | Reverse proxy, TLS, DNS | rebuilt by hand (step 10) | with the owner |
 | Old images (rollback targets) | a rebuild of the same commit gives a new image with a new ID; there is nothing older to roll back to | on the production host |
-| Old table sets | the tables are rebuilt from the libraries' releases; a release removed from NuGet or GitHub since cannot be read again | the table root on the build host |
+| Old table sets, graphs and lookups | rebuilt from today's repositories and releases; a release removed from NuGet or GitHub since cannot be read again | the build host |

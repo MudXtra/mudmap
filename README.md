@@ -310,13 +310,22 @@ child on loopback inside the same container.
 
 ```bash
 dotnet test MudMaps.slnx -c Release --filter "Category!=InternalRepos"   # both .NET test projects, no clones needed
-MUDMAPS_REPOS_ROOT=<frozen root> tools/test.sh                         # everything: all .NET tests and every Python suite
+FROZEN=/mnt/mudmaps/frozen-repos                                         # built once, see below
+MUDMAPS_REPOS_ROOT="$FROZEN" tools/test.sh                              # everything: all .NET tests and every Python suite
 ```
 
-The tests in `Category=InternalRepos` read real clones of the mapped repositories: set `MUDMAPS_REPOS_ROOT` to a root
-built by `tools/frozen-repos/build-frozen-root.sh`, or leave them out with `--filter "Category!=InternalRepos"`. Tests
-in `Category=Network` fetch public packages. Some Python tests of the nightly unit run only on a host laid out like the
-reference layout (`/mnt/mudmaps/...`) and skip elsewhere.
+The tests in `Category=InternalRepos` read real clones of the mapped repositories at fixed commits: build that root
+once with the commands in [docs/REBUILD.md](docs/REBUILD.md), step 2 (a full-content fetch of each pin in
+`tools/frozen-repos/pins.txt`, then `tools/frozen-repos/build-frozen-root.sh`), or leave them out with
+`--filter "Category!=InternalRepos"`. Tests in `Category=Network` fetch public packages. Some Python tests of the
+nightly unit run only on a host laid out like the reference layout (`/mnt/mudmaps/...`) and skip elsewhere. Run the
+tests with a plain absolute `HOME` (no `..`, link or world-writable folder on its path): the table code refuses other
+paths by design.
+
+Two Server tests time a parser against hostile input (`HostileSourceTests`, `single-line.cs` and `deep-ternary.cs`)
+and fail on a machine busy enough to slow them past their limit. If only those two fail, run them alone before you
+suspect the code:
+`dotnet test tests/MudMaps.Server.Tests -c Release --no-build --filter "FullyQualifiedName~HostileSourceTests"`.
 
 ## Rebuilding from nothing
 

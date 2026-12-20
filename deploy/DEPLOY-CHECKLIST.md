@@ -103,7 +103,7 @@ Observed at build (T-L6, 2026-12-11): before the driver's first statement, the l
 
 ### F.4 The Q6 command
 
-Typed by hand as the tables user, between 08:00 and 21:00 America/Chicago, attended. Every `<…>` is a literal value from the reviewed result (the reviewer's own record, not a file someone else can edit): the commit, the six file anchors (`q6-copy.py`, `tablegen-preflight.sh`, `driver.py`, `driver-loader.py`, the two unit templates) and `gen.sha256`. For the live unit as Part 3 installs it, the last line of the body ends in `--unit mudmaps-tablegen.service --live-repointed --tables-dir t1-v2 --started "$S"` instead.
+Typed by hand as the tables user, between 08:00 and 21:00 America/Chicago, attended. Every `<…>` is a literal value from the reviewed result (the reviewer's own record, not a file someone else can edit): the commit, the six file anchors (`q6-copy.py`, `tablegen-preflight.sh`, `driver.py`, `driver-loader.py`, the two unit templates) and `gen.sha256`. The block below checks the next unit of a format change on the reference host's `t1-v2` migration. For the live unit as Part 3 or a first install sets it up, the last line of the body ends in `--unit mudmaps-tablegen.service --live-repointed --tables-dir t1-v<N> --started "$S"` instead (`t1-v3` for `1/v3`). `W` is the reviewed checkout of the commit; [docs/REBUILD.md](../docs/REBUILD.md) step 1 creates it at that path, and step 6d says where the anchors come from on a new host.
 
 <!-- Q6-COMMAND-BEGIN -->
 ```
