@@ -3,7 +3,8 @@ using System.Text;
 
 namespace MudMaps.Server;
 
-/// <summary>A plain chooser page listing the hosted maps. Static text only, no script; links are relative so it works under any path base.</summary>
+/// <summary>A plain chooser page listing the hosted maps. Static text only, no script; the map links are relative so it works
+/// under any path base, and the one absolute link, just before the list, is the source repository on GitHub.</summary>
 public static class LandingPage
 {
     private static readonly Dictionary<string, (string Title, string Line)> Known = new()
@@ -27,7 +28,7 @@ public static class LandingPage
             h1{font-weight:500;font-size:2.6rem;margin:0 0 8px}p{color:#b3a192;margin:0 0 32px}ul{list-style:none;padding:0;margin:0}
             li{padding:16px 0;border-top:1px solid #2b2320}a{color:#fe6a00;font-size:1.25rem;text-decoration:none;display:block}
             a:hover{text-decoration:underline}a:focus-visible{outline:2px solid #fe6a00;outline-offset:3px}span{color:#b3a192}
-            </style></head><body><main><h1>Mud Maps</h1><p>The Mud ecosystem's code, lit by this month's pull requests.</p><ul>{{items}}</ul></main></body></html>
+            </style></head><body><main><h1>Mud Maps</h1><p>The Mud ecosystem's code, lit by this month's pull requests.</p><p><a href="https://github.com/MudXtra/mudmap">View on GitHub</a></p><ul>{{items}}</ul></main></body></html>
             """;
     }
 }
