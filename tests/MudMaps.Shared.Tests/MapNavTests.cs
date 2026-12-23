@@ -86,6 +86,30 @@ public sealed class MapNavTests : IAsyncLifetime
             classes.Where(c => c.StartsWith("mud-button-group-", StringComparison.Ordinal)).Order();
     }
 
+    [Theory]
+    [InlineData("space")]
+    [InlineData("city")]
+    public void A_GitHub_link_to_the_source_repository_sits_beside_the_switch(string current)
+    {
+        var nav = Render(current, current);
+        var children = nav.Find(".mm-nav").Children.Select(c => c.ClassList).ToList();
+        Assert.Contains("mm-nav-source", children[^1]);
+        Assert.Contains("mm-nav-switch", children[^2]);
+
+        var gh = nav.Find(".mm-nav-source a");
+        Assert.Equal("https://github.com/MudXtra/mudmap", gh.GetAttribute("href"));
+        Assert.Equal("GitHub", gh.TextContent.Trim());
+        Assert.Contains("GitHub", gh.GetAttribute("aria-label"));
+        Assert.Contains("mud-button-group-outlined", nav.Find(".mm-nav-source").ClassList);
+        Assert.NotNull(gh.QuerySelector("svg"));
+        Assert.Null(gh.GetAttribute("target"));
+        Assert.Empty(nav.FindAll($"{Switch} .mm-nav-source"));
+        // Built like the MCP link: same group look and same button classes, so the same height.
+        Assert.Equal(nav.Find(".mm-nav-mcp").ClassList.Where(c => c.StartsWith("mud-button-group-")).Order(),
+            nav.Find(".mm-nav-source").ClassList.Where(c => c.StartsWith("mud-button-group-")).Order());
+        Assert.Equal(nav.Find($"{Switch} a").ClassList.OrderBy(c => c), gh.ClassList.OrderBy(c => c));
+    }
+
     [Fact]
     public async Task Clicking_the_MCP_link_counts_an_mcp_chip_click()
     {

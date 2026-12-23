@@ -58,7 +58,8 @@ public class PreferenceTests
     {
         var html = await App().CreateClient().GetStringAsync("/");
         var links = System.Text.RegularExpressions.Regex.Matches(html, "<a href=\"([^\"]*)\"").Select(m => m.Groups[1].Value);
-        Assert.Equal(["space/", "city/"], links);
+        // The source link comes first, just before the list; the app links are the relative ones after it.
+        Assert.Equal(["https://github.com/MudXtra/mudmap", "space/", "city/"], links);
         Assert.DoesNotContain("colony", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("islands", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Archipelago", html);
@@ -122,6 +123,18 @@ public class PreferenceTests
         Assert.Equal("/city/", response.Headers.Location?.ToString());
         // Reading the choice back must not rewrite it: only opening an app does that.
         Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/apps")]
+    public async Task The_chooser_links_to_the_source_repository_as_a_plain_link_before_the_app_list(string path)
+    {
+        var html = await App().CreateClient().GetStringAsync(path);
+        const string link = "<a href=\"https://github.com/MudXtra/mudmap\">View on GitHub</a>";
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(html, System.Text.RegularExpressions.Regex.Escape(link)));
+        Assert.True(html.IndexOf(link, StringComparison.Ordinal) < html.IndexOf("<ul>", StringComparison.Ordinal));
+        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
